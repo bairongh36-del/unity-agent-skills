@@ -104,10 +104,10 @@ Opciones de export (Prompt Pack para agentes web):
   -o, --output <archivo>   Archivo Markdown de salida (default: prompt-pack.md)
 
 Ejemplos:
-  npx git+https://github.com/bairongh36-del/unity-agent-skills.git --target ./MiJuego --agent all
-  npx git+https://github.com/bairongh36-del/unity-agent-skills.git --agent claude,cursor --skills unity-game-director,unity-player-controller
-  npx git+https://github.com/bairongh36-del/unity-agent-skills.git list
-  npx git+https://github.com/bairongh36-del/unity-agent-skills.git export --all --include-references --output prompt-pack.md`);
+  npx --allow-git=all github:bairongh36-del/unity-agent-skills --target ./MiJuego --agent all
+  npx --allow-git=all github:bairongh36-del/unity-agent-skills --agent claude,cursor --skills unity-game-director,unity-player-controller
+  npx --allow-git=all github:bairongh36-del/unity-agent-skills list
+  npx --allow-git=all github:bairongh36-del/unity-agent-skills export --all --include-references --output prompt-pack.md`);
 }
 
 function fail(message) {

@@ -8,26 +8,26 @@ Basado en el estándar abierto [`agentskills.io`](https://agentskills.io/specifi
 
 ## Inicio rápido en 30 segundos (con `npx`)
 
-> Este repositorio es **privado**: `npx` reutiliza automáticamente tus credenciales de Git (`gh auth login`, Git Credential Manager o llave SSH).
+> Este repositorio es **privado**: `npx` reutiliza automáticamente tus credenciales de Git (`gh auth login`, Git Credential Manager o llave SSH). En **npm 12+** se requiere `--allow-git=all` para paquetes Git (en npm ≤ 11 puedes omitir esa bandera).
 
 ### Opción A — Instalador completo con `npx` (skills + reglas de todos los agentes)
 
 ```bash
 # Desde la raíz de tu proyecto Unity (instala las 14 skills + AGENTS.md/CLAUDE.md/reglas)
-npx git+https://github.com/bairongh36-del/unity-agent-skills.git
+npx --allow-git=all github:bairongh36-del/unity-agent-skills
 
 # Especificando ruta de proyecto y agentes concretos
-npx git+https://github.com/bairongh36-del/unity-agent-skills.git --target /ruta/a/tu-proyecto-unity --agent all
-npx git+https://github.com/bairongh36-del/unity-agent-skills.git --agent claude,cursor --skills unity-game-director,unity-player-controller
+npx --allow-git=all github:bairongh36-del/unity-agent-skills --target /ruta/a/tu-proyecto-unity --agent all
+npx --allow-git=all github:bairongh36-del/unity-agent-skills --agent claude,cursor --skills unity-game-director,unity-player-controller
 
 # Con SSH (recomendado si usas llaves SSH en repositorios privados)
-npx git+ssh://git@github.com/bairongh36-del/unity-agent-skills.git --target /ruta/a/tu-proyecto-unity --agent all
+npx --allow-git=all git+ssh://git@github.com/bairongh36-del/unity-agent-skills.git --target /ruta/a/tu-proyecto-unity --agent all
 
 # Instalación global de usuario
-npx git+https://github.com/bairongh36-del/unity-agent-skills.git --global --agent universal,claude,codex
+npx --allow-git=all github:bairongh36-del/unity-agent-skills --global --agent universal,claude,codex
 
 # Ver la lista de skills
-npx git+https://github.com/bairongh36-del/unity-agent-skills.git list
+npx --allow-git=all github:bairongh36-del/unity-agent-skills list
 ```
 
 ### Opción B — `npx skills` (`skills.sh`, estándar abierto)
@@ -45,7 +45,7 @@ npx skills add git@github.com:bairongh36-del/unity-agent-skills.git --all
 Exporta un único archivo Markdown listo para pegar o subir como archivo de contexto (sin necesidad de Python):
 
 ```bash
-npx git+https://github.com/bairongh36-del/unity-agent-skills.git export --all --include-references --output prompt-pack.md
+npx --allow-git=all github:bairongh36-del/unity-agent-skills export --all --include-references --output prompt-pack.md
 ```
 
 ### Opción D — Instaladores locales (offline)

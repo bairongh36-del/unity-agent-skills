@@ -81,7 +81,7 @@ No necesitas escribir párrafos largos. Con las skills instaladas, una sola fras
 
 1. Genera tu pack (con `npx` o con Python):
    ```bash
-   npx git+https://github.com/bairongh36-del/unity-agent-skills.git export --all --include-references --output prompt-pack.md
+   npx --allow-git=all github:bairongh36-del/unity-agent-skills export --all --include-references --output prompt-pack.md
    # o localmente con Python:
    python3 scripts/export_prompt_pack.py --all --include-references --output prompt-pack.md
    ```
