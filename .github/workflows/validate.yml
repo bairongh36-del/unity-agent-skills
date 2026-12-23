@@ -1,0 +1,27 @@
+name: Validate Unity Agent Skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate skills, catalog, links, and adapters
+        run: python3 scripts/validate_skills.py
+
+      - name: Check Python syntax
+        run: python3 -m py_compile scripts/validate_skills.py scripts/export_prompt_pack.py
+
+      - name: Check Bash installer syntax
+        run: bash -n scripts/install.sh

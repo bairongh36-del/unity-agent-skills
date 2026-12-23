@@ -1,0 +1,244 @@
+{
+  "version": "1.0.0",
+  "standard": "agentskills.io",
+  "unity_target": "Unity 6 (6000.x) with Unity 2022.3 LTS compatibility notes",
+  "categories": [
+    {
+      "id": "foundation",
+      "label": "Arquitectura y Fundación",
+      "description": "Orquestación de vertical slices, estructura modular C#/.asmdef y automatización del Editor."
+    },
+    {
+      "id": "gameplay",
+      "label": "Mecánicas Core",
+      "description": "Input System, Cinemachine, controladores con game feel, combate y FSM de enemigos."
+    },
+    {
+      "id": "systems",
+      "label": "Sistemas y UI",
+      "description": "UI Toolkit/uGUI reactivo, inventario por ScriptableObject y guardado JSON atómico."
+    },
+    {
+      "id": "visuals-audio",
+      "label": "Arte Técnico, Audio y Polish",
+      "description": "Shaders URP SRP-Batcher, Render Graph, pooling de audio, AudioMixer y game juice."
+    },
+    {
+      "id": "quality-release",
+      "label": "Calidad, Rendimiento y Publicación",
+      "description": "Unity Test Framework, debugging, profiling Zero-GC, URP GPU Drawer, builds CLI y CI/CD."
+    }
+  ],
+  "skills": [
+    {
+      "name": "unity-game-director",
+      "title": "Game Director (Orquestador)",
+      "category": "foundation",
+      "summary": "Convierte un prompt simple en un Vertical Slice jugable en 5 fases encadenando las skills correctas.",
+      "path": "skills/unity-game-director/SKILL.md",
+      "references": [
+        "skills/unity-game-director/references/vertical-slice-templates.md"
+      ],
+      "sample_prompts": [
+        "Crea un platformer 2D estilo Celeste con dash y doble salto.",
+        "Quiero un roguelike top-down 2D de acción en Unity 6."
+      ],
+      "tags": ["vertical-slice", "planning", "mvp", "genres", "orchestrator"]
+    },
+    {
+      "name": "unity-project-architecture",
+      "title": "Project Architecture",
+      "category": "foundation",
+      "summary": "Estructura modular Assets/_Project/, Assembly Definitions (.asmdef), canales de eventos SO y Awaitable.",
+      "path": "skills/unity-project-architecture/SKILL.md",
+      "references": [
+        "skills/unity-project-architecture/references/csharp-architecture-patterns.md"
+      ],
+      "sample_prompts": [
+        "Organiza la arquitectura y carpetas de este proyecto Unity.",
+        "Crea un sistema de eventos con ScriptableObjects para desacoplar la UI."
+      ],
+      "tags": ["architecture", "asmdef", "scriptableobject", "events", "awaitable"]
+    },
+    {
+      "name": "unity-editor-automation",
+      "title": "Editor Automation",
+      "category": "foundation",
+      "summary": "Construye escenas, prefabs, ScriptableObjects, tags y layers por [MenuItem] sin tocar YAML manual.",
+      "path": "skills/unity-editor-automation/SKILL.md",
+      "references": [
+        "skills/unity-editor-automation/references/editor-scaffolding-patterns.md"
+      ],
+      "sample_prompts": [
+        "Crea un script de editor que arme la escena inicial jugable automáticamente.",
+        "Genera prefabs de player, enemigo y moneda desde el menú Tools."
+      ],
+      "tags": ["editor", "menuitem", "prefabutility", "scene-builder", "serializedobject"]
+    },
+    {
+      "name": "unity-input-and-camera",
+      "title": "Input and Camera",
+      "category": "gameplay",
+      "summary": "New Input System con InputReaderSO (teclado + mando) y Cinemachine 3/2 con Confiner y Screen Shake.",
+      "path": "skills/unity-input-and-camera/SKILL.md",
+      "references": [
+        "skills/unity-input-and-camera/references/input-camera-templates.md"
+      ],
+      "sample_prompts": [
+        "Configura el New Input System con teclado y mando.",
+        "Añade una cámara en tercera persona orbital y screen shake al golpear."
+      ],
+      "tags": ["input-system", "cinemachine", "gamepad", "camera", "impulse"]
+    },
+    {
+      "name": "unity-player-controller",
+      "title": "Player Controller",
+      "category": "gameplay",
+      "summary": "Controladores 2D platformer (coyote time, jump buffer), top-down, TPS y FPS con MovementConfigSO.",
+      "path": "skills/unity-player-controller/SKILL.md",
+      "references": [
+        "skills/unity-player-controller/references/controller-recipes.md"
+      ],
+      "sample_prompts": [
+        "Crea un controlador 2D de plataformas con coyote time, jump buffer y dash.",
+        "Implementa un controlador 3D en tercera persona relativo a la cámara."
+      ],
+      "tags": ["movement", "platformer", "top-down", "third-person", "fps", "game-feel"]
+    },
+    {
+      "name": "unity-combat-and-gameplay",
+      "title": "Combat and Gameplay",
+      "category": "gameplay",
+      "summary": "Interfaces IDamageable/IInteractable, HealthComponent con i-frames, melee NonAlloc y ObjectPool de proyectiles.",
+      "path": "skills/unity-combat-and-gameplay/SKILL.md",
+      "references": [
+        "skills/unity-combat-and-gameplay/references/combat-interfaces.md"
+      ],
+      "sample_prompts": [
+        "Añade un sistema de vida, daño e invulnerabilidad temporal (i-frames).",
+        "Implementa disparos con ObjectPool para no generar basura en memoria."
+      ],
+      "tags": ["combat", "health", "hitbox", "projectiles", "object-pool", "interactable"]
+    },
+    {
+      "name": "unity-ai-and-enemies",
+      "title": "AI and Enemies",
+      "category": "gameplay",
+      "summary": "IA modular con FSM en C# puro, NavMeshSurface/NavMeshAgent, sensores de visión y WaveSpawner.",
+      "path": "skills/unity-ai-and-enemies/SKILL.md",
+      "references": [
+        "skills/unity-ai-and-enemies/references/enemy-fsm-templates.md"
+      ],
+      "sample_prompts": [
+        "Crea enemigos que patrullen, detecten al jugador por visión y lo persigan.",
+        "Implementa un sistema de oleadas configurable por ScriptableObject."
+      ],
+      "tags": ["ai", "fsm", "navmesh", "enemies", "vision-sensor", "waves"]
+    },
+    {
+      "name": "unity-ui-and-hud",
+      "title": "UI and HUD",
+      "category": "systems",
+      "summary": "UI Toolkit (UXML/USS) y uGUI + TextMeshPro reactivos, navegación gamepad, pausa y Safe Area móvil.",
+      "path": "skills/unity-ui-and-hud/SKILL.md",
+      "references": [
+        "skills/unity-ui-and-hud/references/ui-patterns.md"
+      ],
+      "sample_prompts": [
+        "Crea un HUD minimalista con barra de vida y contador de puntos.",
+        "Haz un menú principal y menú de pausa que funcione con teclado y mando."
+      ],
+      "tags": ["ui-toolkit", "ugui", "hud", "pause-menu", "safe-area", "tmp"]
+    },
+    {
+      "name": "unity-inventory-and-save",
+      "title": "Inventory and Save",
+      "category": "systems",
+      "summary": "Inventario por datos (ItemDataSO + modelo C# puro) y guardado JSON atómico (.tmp/.bak) con versionado.",
+      "path": "skills/unity-inventory-and-save/SKILL.md",
+      "references": [
+        "skills/unity-inventory-and-save/references/save-inventory-templates.md"
+      ],
+      "sample_prompts": [
+        "Crea un inventario con slots, apilado de ítems y ScriptableObjects.",
+        "Implementa guardar y cargar partida en JSON de forma segura."
+      ],
+      "tags": ["inventory", "save-system", "json", "atomic-write", "persistence"]
+    },
+    {
+      "name": "unity-shaders-and-vfx",
+      "title": "Shaders and VFX",
+      "category": "visuals-audio",
+      "summary": "Shaders HLSL URP compatibles con SRP Batcher, hit-flash/dissolve con MaterialPropertyBlock y Render Graph.",
+      "path": "skills/unity-shaders-and-vfx/SKILL.md",
+      "references": [
+        "skills/unity-shaders-and-vfx/references/urp-shader-recipes.md"
+      ],
+      "sample_prompts": [
+        "Crea un shader URP de dissolve con borde brillante y compatible con SRP Batcher.",
+        "Añade un efecto de hit-flash blanco al golpear enemigos sin clonar materiales."
+      ],
+      "tags": ["urp", "shaders", "hlsl", "srp-batcher", "render-graph", "vfx"]
+    },
+    {
+      "name": "unity-audio-and-juice",
+      "title": "Audio and Juice",
+      "category": "visuals-audio",
+      "summary": "SoundCueSO, pool de AudioSources, AudioMixer en decibelios, hitstop seguro y squash & stretch.",
+      "path": "skills/unity-audio-and-juice/SKILL.md",
+      "references": [
+        "skills/unity-audio-and-juice/references/audio-juice-templates.md"
+      ],
+      "sample_prompts": [
+        "Conecta sliders de volumen Master/Music/SFX a un AudioMixer en decibelios.",
+        "Añade hitstop y efecto squash & stretch al saltar, aterrizar y golpear."
+      ],
+      "tags": ["audio", "audiomixer", "sfx-pool", "hitstop", "juice", "rumble"]
+    },
+    {
+      "name": "unity-testing-and-debugging",
+      "title": "Testing and Debugging",
+      "category": "quality-release",
+      "summary": "Unity Test Framework (EditMode/PlayMode NUnit), logging condicional y guía de diagnóstico de errores.",
+      "path": "skills/unity-testing-and-debugging/SKILL.md",
+      "references": [
+        "skills/unity-testing-and-debugging/references/testing-templates.md"
+      ],
+      "sample_prompts": [
+        "Crea tests EditMode para mi inventario y servicio de guardado.",
+        "Ayúdame a depurar por qué mis colisiones o triggers no se disparan."
+      ],
+      "tags": ["testing", "nunit", "editmode", "playmode", "debugging", "gizmos"]
+    },
+    {
+      "name": "unity-performance-optimization",
+      "title": "Performance Optimization",
+      "category": "quality-release",
+      "summary": "Profiler primero, C# Zero-GC, APIs NonAlloc, URP GPU Resident Drawer, ASTC/BC7 y presupuestos por plataforma.",
+      "path": "skills/unity-performance-optimization/SKILL.md",
+      "references": [
+        "skills/unity-performance-optimization/references/optimization-checklists.md"
+      ],
+      "sample_prompts": [
+        "Mi juego da tirones de FPS, revisa estos scripts y optimiza el GC.",
+        "Audita esta escena para correr a 60 FPS en móvil con Unity 6 URP."
+      ],
+      "tags": ["performance", "profiler", "zero-gc", "urp", "gpu-resident-drawer", "mobile"]
+    },
+    {
+      "name": "unity-build-and-release",
+      "title": "Build and Release",
+      "category": "quality-release",
+      "summary": "BuildPipeline CLI, IL2CPP/link.xml, .gitignore/.gitattributes Git LFS, checklist PC/móvil/WebGL y GameCI.",
+      "path": "skills/unity-build-and-release/SKILL.md",
+      "references": [
+        "skills/unity-build-and-release/references/build-cicd-templates.md"
+      ],
+      "sample_prompts": [
+        "Crea un script de build automático para PC, Android AAB y WebGL.",
+        "Añade un workflow de GitHub Actions para correr tests y compilar el juego."
+      ],
+      "tags": ["build", "cli", "il2cpp", "git-lfs", "github-actions", "release"]
+    }
+  ]
+}

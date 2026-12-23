@@ -1,0 +1,38 @@
+---
+description: Reglas universales de Unity 6 y enrutamiento hacia unity-agent-skills (.cursor/skills/)
+globs:
+  - "Assets/**/*.cs"
+  - "Assets/**/*.shader"
+  - "Assets/**/*.hlsl"
+  - "Assets/**/*.uxml"
+  - "Assets/**/*.uss"
+  - "Packages/manifest.json"
+alwaysApply: true
+---
+
+# Unity Agent Skills (Cursor)
+
+Antes de editar código en este proyecto:
+1. Detecta la versión en `ProjectSettings/ProjectVersion.txt` (`6000.x` vs `2022.3 LTS`) y paquetes en `Packages/manifest.json`.
+2. Lee la skill correspondiente en `.cursor/skills/<skill-name>/SKILL.md` (y sus `references/` solo si hacen falta).
+
+## Mapa rápido de skills
+- Juego completo / prototipo → `unity-game-director`
+- Arquitectura / `.asmdef` / SO Events → `unity-project-architecture`
+- Escenas / prefabs / Editor scripts → `unity-editor-automation`
+- New Input System / Cinemachine → `unity-input-and-camera`
+- Controlador de jugador 2D/3D → `unity-player-controller`
+- Combate / salud / hitboxes / pooling → `unity-combat-and-gameplay`
+- IA / enemigos / FSM / NavMesh → `unity-ai-and-enemies`
+- UI Toolkit / uGUI / HUD / pausa → `unity-ui-and-hud`
+- Inventario / guardado JSON atómico → `unity-inventory-and-save`
+- Shaders URP / Render Graph / VFX → `unity-shaders-and-vfx`
+- AudioMixer / pooling / hitstop / juice → `unity-audio-and-juice`
+- Tests EditMode/PlayMode / debugging → `unity-testing-and-debugging`
+- Rendimiento / Zero-GC / URP GPU Drawer → `unity-performance-optimization`
+- Build CLI / IL2CPP / Git LFS / CI/CD → `unity-build-and-release`
+
+## Reglas obligatorias
+- **Nunca edites `.unity` ni `.prefab` YAML manualmente**; crea scripts bajo `Assets/_Project/Scripts/Editor/` con `[MenuItem("Tools/GameSetup/...")]`.
+- **Unity 6**: usa `linearVelocity`, `FindFirstObjectByType<T>()`, `Awaitable` y `Unity.Cinemachine`.
+- **Código limpio**: `Assets/_Project/`, `namespace`, `[SerializeField] private`, cero `GameObject.Find` o LINQ en `Update`, y APIs `NonAlloc` / `ObjectPool<T>`.
