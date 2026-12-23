@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * unity-agent-skills — CLI universal sin dependencias (Node.js >= 18)
- * Permite instalar skills + adaptadores en cualquier proyecto Unity con npx
- * y exportar Prompt Packs en Markdown para agentes web.
+ * unity-agent-skills v2.0.0 — CLI universal sin dependencias (Node.js >= 18)
+ * Permite instalar skills + adaptadores + plantillas MCP en cualquier proyecto Unity con npx,
+ * diagnosticar el proyecto (doctor) y exportar Prompt Packs en Markdown para agentes web.
  */
 
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -16,6 +17,7 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "..");
 const SKILLS_SRC = path.join(REPO_ROOT, "skills");
 const ADAPTERS_SRC = path.join(REPO_ROOT, "adapters");
+const MCP_SRC = path.join(REPO_ROOT, "mcp-templates");
 const CATALOG_PATH = path.join(REPO_ROOT, "CATALOG.json");
 const PKG_PATH = path.join(REPO_ROOT, "package.json");
 
@@ -47,12 +49,27 @@ const AGENT_MAPPING = {
   roo: { skillDest: ".roo/skills", adapter: ["cline-unity.md", ".clinerules/unity-skills.md"] },
 };
 
+const KNOWN_UNITY_PACKAGES = [
+  { id: "com.unity.render-pipelines.universal", label: "URP" },
+  { id: "com.unity.render-pipelines.high-definition", label: "HDRP" },
+  { id: "com.unity.inputsystem", label: "New Input System" },
+  { id: "com.unity.cinemachine", label: "Cinemachine" },
+  { id: "com.unity.cloud.gltfast", label: "glTFast (GLB/glTF)" },
+  { id: "com.unity.ai.navigation", label: "AI Navigation (NavMesh)" },
+  { id: "com.unity.animation.rigging", label: "Animation Rigging (IK)" },
+  { id: "com.unity.probuilder", label: "ProBuilder" },
+  { id: "com.unity.netcode.gameobjects", label: "Netcode for GameObjects" },
+  { id: "com.unity.multiplayer.playmode", label: "Multiplayer Play Mode" },
+  { id: "com.unity.localization", label: "Localization" },
+  { id: "com.unity.test-framework", label: "Test Framework" },
+];
+
 function readVersion() {
   try {
     const pkg = JSON.parse(fs.readFileSync(PKG_PATH, "utf8"));
-    return pkg.version || "1.0.0";
+    return pkg.version || "2.0.0";
   } catch {
-    return "1.0.0";
+    return "2.0.0";
   }
 }
 
@@ -75,39 +92,43 @@ function getAvailableSkills() {
 }
 
 function printHelp() {
-  console.log(`unity-agent-skills v${readVersion()} — Instalador universal de habilidades Unity 6
+  console.log(`unity-agent-skills v${readVersion()} — Instalador universal de habilidades Unity 6 + Pipeline 3D
 
 Uso:
   unity-agent-skills [install] [opciones]
   unity-agent-skills list
+  unity-agent-skills doctor [--target <ruta>]
   unity-agent-skills export [opciones]
 
 Opciones de instalación:
-  -t, --target <ruta>      Directorio raíz del proyecto Unity (default: .)
-  -a, --agent <lista>      all (default) o lista separada por comas:
-                           ${ALL_AGENTS.join(", ")}
-  -s, --skills <lista>     all (default) o nombres de skills separados por comas
-  -g, --global             Instala en rutas globales de usuario (~)
-      --symlink            Crea enlaces simbólicos en lugar de copiar archivos
-      --no-adapters        Instala solo las carpetas skills/, sin AGENTS.md/reglas
-  -f, --force              Sobrescribe adaptadores existentes (crea backup .bak)
-      --dry-run            Muestra los cambios sin escribir en disco
-  -l, --list               Lista las skills agrupadas por categoría
-  -v, --version            Muestra la versión
-  -h, --help               Muestra esta ayuda
+  -t, --target <ruta>       Directorio raíz del proyecto Unity (default: .)
+  -a, --agent <lista>       all (default) o lista separada por comas:
+                            ${ALL_AGENTS.join(", ")}
+  -c, --category <lista>    Filtra por categoría(s): foundation, gameplay, 3d-pipeline,
+                            systems, visuals-audio, quality-release
+  -s, --skills <lista>      all (default) o nombres de skills separados por comas
+      --with-mcp-templates  Copia mcp-templates/ a <target>/.agents/mcp-templates/
+  -g, --global              Instala en rutas globales de usuario (~)
+      --symlink             Crea enlaces simbólicos en lugar de copiar archivos
+      --no-adapters         Instala solo las carpetas skills/, sin AGENTS.md/reglas
+  -f, --force               Sobrescribe adaptadores/plantillas existentes (crea backup .bak)
+      --dry-run             Muestra los cambios sin escribir en disco
+  -l, --list                Lista las skills agrupadas por categoría
+  -v, --version             Muestra la versión
+  -h, --help                Muestra esta ayuda
 
 Opciones de export (Prompt Pack para agentes web):
-      --all                Exporta las 14 skills
-      --category <lista>   Categorías separadas por comas
-  -s, --skills <lista>     Nombres de skills separados por comas
-      --include-references Incluye archivos references/*.md con plantillas C#/HLSL/UXML
-  -o, --output <archivo>   Archivo Markdown de salida (default: prompt-pack.md)
+      --all                 Exporta todas las skills
+  -c, --category <lista>    Categorías separadas por comas
+  -s, --skills <lista>      Nombres de skills separados por comas
+      --include-references  Incluye archivos references/*.md con plantillas C#/bpy/HLSL/UXML
+  -o, --output <archivo>    Archivo Markdown de salida (default: prompt-pack.md)
 
 Ejemplos:
-  npx --allow-git=all github:bairongh36-del/unity-agent-skills --target ./MiJuego --agent all
-  npx --allow-git=all github:bairongh36-del/unity-agent-skills --agent claude,cursor --skills unity-game-director,unity-player-controller
-  npx --allow-git=all github:bairongh36-del/unity-agent-skills list
-  npx --allow-git=all github:bairongh36-del/unity-agent-skills export --all --include-references --output prompt-pack.md`);
+  npx --allow-git=all github:bairongh36-del/unity-agent-skills --target ./MiJuego --agent all --with-mcp-templates
+  npx --allow-git=all github:bairongh36-del/unity-agent-skills --category 3d-pipeline --agent claude,universal
+  npx --allow-git=all github:bairongh36-del/unity-agent-skills doctor --target ./MiJuego
+  npx --allow-git=all github:bairongh36-del/unity-agent-skills export --category 3d-pipeline --include-references --output 3d-pack.md`);
 }
 
 function fail(message) {
@@ -121,7 +142,7 @@ function parseArgs(argv) {
 
   if (args.length > 0 && !args[0].startsWith("-")) {
     const first = args[0].toLowerCase();
-    if (first === "install" || first === "list" || first === "export") {
+    if (first === "install" || first === "list" || first === "export" || first === "doctor") {
       command = first;
       args.shift();
     } else {
@@ -134,8 +155,10 @@ function parseArgs(argv) {
     agent: "all",
     skills: "all",
     skillsExplicit: false,
-    all: false,
     category: "",
+    categoryExplicit: false,
+    withMcpTemplates: false,
+    all: false,
     includeReferences: false,
     output: "prompt-pack.md",
     global: false,
@@ -174,16 +197,20 @@ function parseArgs(argv) {
     } else if (token.startsWith("--skills=")) {
       opts.skills = token.slice("--skills=".length);
       opts.skillsExplicit = true;
-    } else if (token === "--category") {
+    } else if (token === "--category" || token === "-c") {
       opts.category = requireValue(token, i);
+      opts.categoryExplicit = true;
       i += 1;
     } else if (token.startsWith("--category=")) {
       opts.category = token.slice("--category=".length);
+      opts.categoryExplicit = true;
     } else if (token === "--output" || token === "-o") {
       opts.output = requireValue(token, i);
       i += 1;
     } else if (token.startsWith("--output=")) {
       opts.output = token.slice("--output=".length);
+    } else if (token === "--with-mcp-templates") {
+      opts.withMcpTemplates = true;
     } else if (token === "--all") {
       opts.all = true;
     } else if (token === "--include-references") {
@@ -217,13 +244,13 @@ function listSkillsGrouped() {
   const categories = catalog.categories || [];
   const skills = catalog.skills || [];
 
-  console.log(`unity-agent-skills v${readVersion()} — ${skills.length} habilidades disponibles:\n`);
+  console.log(`unity-agent-skills v${readVersion()} — ${skills.length} habilidades en ${categories.length} categorías:\n`);
   for (const cat of categories) {
     const items = skills.filter((s) => s.category === cat.id);
     if (items.length === 0) continue;
     console.log(`${cat.label} (${cat.id}):`);
     for (const s of items) {
-      console.log(`  - ${s.name.padEnd(32)} ${s.summary}`);
+      console.log(`  - ${s.name.padEnd(36)} ${s.summary}`);
     }
     console.log("");
   }
@@ -232,6 +259,81 @@ function listSkillsGrouped() {
 function sha256File(filePath) {
   const data = fs.readFileSync(filePath);
   return createHash("sha256").update(data).digest("hex");
+}
+
+function copyFileNonDestructive(srcFile, dstFile, label, opts) {
+  if (fs.existsSync(dstFile)) {
+    if (sha256File(srcFile) === sha256File(dstFile)) {
+      console.log(`  [OK] ${label} ya está actualizado.`);
+      return "ok";
+    }
+    if (!opts.force) {
+      console.log(`  [SKIP] ${label} ya existe y difiere. Usa --force para reemplazar (crea .bak).`);
+      return "skip";
+    }
+    if (opts.dryRun) {
+      console.log(`  [DRY-RUN] Respaldaría ${label} -> ${label}.bak y sobrescribiría.`);
+      return "dry";
+    }
+    fs.copyFileSync(dstFile, `${dstFile}.bak`);
+    fs.copyFileSync(srcFile, dstFile);
+    console.log(`  [UPDATED] ${label} (respaldo guardado en ${label}.bak)`);
+    return "updated";
+  }
+
+  if (opts.dryRun) {
+    console.log(`  [DRY-RUN] Crearía ${label}`);
+    return "dry";
+  }
+  fs.mkdirSync(path.dirname(dstFile), { recursive: true });
+  fs.copyFileSync(srcFile, dstFile);
+  console.log(`  [CREATED] ${label}`);
+  return "created";
+}
+
+function resolveSelectedSkillNames(opts, availableSkills) {
+  const catalog = loadCatalog();
+  const catalogSkills = catalog.skills || [];
+  const validCatIds = new Set((catalog.categories || []).map((c) => c.id));
+
+  const useAll = !opts.categoryExplicit && (!opts.skillsExplicit || opts.skills.trim().toLowerCase() === "all");
+  if (useAll) {
+    return availableSkills;
+  }
+
+  const chosen = new Set();
+
+  if (opts.categoryExplicit) {
+    const requestedCats = opts.category
+      .split(",")
+      .map((c) => c.trim())
+      .filter(Boolean);
+    for (const catId of requestedCats) {
+      if (!validCatIds.has(catId)) {
+        fail(`Categoría desconocida '${catId}'. Válidas: ${[...validCatIds].join(", ")}`);
+      }
+      for (const s of catalogSkills) {
+        if (s.category === catId && availableSkills.includes(s.name)) {
+          chosen.add(s.name);
+        }
+      }
+    }
+  }
+
+  if (opts.skillsExplicit && opts.skills.trim().toLowerCase() !== "all") {
+    const requestedSkills = opts.skills
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const name of requestedSkills) {
+      if (!availableSkills.includes(name)) {
+        fail(`Skill desconocida '${name}'. Ejecuta 'list' o '--list' para ver las disponibles.`);
+      }
+      chosen.add(name);
+    }
+  }
+
+  return [...chosen].sort();
 }
 
 function runInstall(opts) {
@@ -247,22 +349,7 @@ function runInstall(opts) {
     baseDir = path.resolve(opts.target);
   }
 
-  let selectedSkills;
-  if (!opts.skillsExplicit || opts.skills.trim().toLowerCase() === "all") {
-    selectedSkills = availableSkills;
-  } else {
-    const requested = opts.skills
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    for (const name of requested) {
-      if (!availableSkills.includes(name)) {
-        fail(`Skill desconocida '${name}'. Ejecuta 'list' o '--list' para ver las disponibles.`);
-      }
-    }
-    selectedSkills = [...new Set(requested)];
-  }
-
+  const selectedSkills = resolveSelectedSkillNames(opts, availableSkills);
   if (selectedSkills.length === 0) {
     fail("No hay skills seleccionadas.");
   }
@@ -309,13 +396,14 @@ function runInstall(opts) {
   console.log(` Destino : ${baseDir} ${opts.global ? "(global)" : "(proyecto)"}`);
   console.log(` Agentes : ${selectedAgents.join(" ")}`);
   console.log(` Skills  : ${selectedSkills.length} seleccionada(s)`);
+  console.log(` MCP tpl : ${opts.withMcpTemplates ? "sí" : "no"}`);
   console.log(` Modo    : ${opts.symlink ? "symlink" : "copia"}`);
   console.log(` Dry-run : ${opts.dryRun ? "sí" : "no"}`);
   console.log("--------------------------------------------------");
 
   let processedDirs = 0;
-  let writtenAdapters = 0;
-  let skippedAdapters = 0;
+  let writtenFiles = 0;
+  let skippedFiles = 0;
 
   for (const relDest of skillDests) {
     const dstParent = path.join(baseDir, relDest);
@@ -344,48 +432,132 @@ function runInstall(opts) {
     for (const [srcName, relDst] of adapterPairs) {
       const srcFile = path.join(ADAPTERS_SRC, srcName);
       const dstFile = path.join(baseDir, relDst);
-
       if (!fs.existsSync(srcFile)) {
         console.warn(`  [WARN] Adaptador faltante: ${srcFile}`);
         continue;
       }
+      const res = copyFileNonDestructive(srcFile, dstFile, relDst, opts);
+      if (res === "created" || res === "updated") writtenFiles += 1;
+      if (res === "skip") skippedFiles += 1;
+    }
+  }
 
-      if (fs.existsSync(dstFile)) {
-        if (sha256File(srcFile) === sha256File(dstFile)) {
-          console.log(`  [OK] ${relDst} ya está actualizado.`);
-          continue;
-        }
-        if (!opts.force) {
-          console.log(`  [SKIP] ${relDst} ya existe y difiere. Usa --force para reemplazar (crea .bak).`);
-          skippedAdapters += 1;
-          continue;
-        }
-        if (opts.dryRun) {
-          console.log(`  [DRY-RUN] Respaldaría ${relDst} -> ${relDst}.bak y sobrescribiría.`);
-          continue;
-        }
-        fs.copyFileSync(dstFile, `${dstFile}.bak`);
-        fs.copyFileSync(srcFile, dstFile);
-        console.log(`  [UPDATED] ${relDst} (respaldo guardado en ${relDst}.bak)`);
-        writtenAdapters += 1;
-      } else {
-        if (opts.dryRun) {
-          console.log(`  [DRY-RUN] Crearía ${relDst}`);
-          continue;
-        }
-        fs.mkdirSync(path.dirname(dstFile), { recursive: true });
-        fs.copyFileSync(srcFile, dstFile);
-        console.log(`  [CREATED] ${relDst}`);
-        writtenAdapters += 1;
+  if (opts.withMcpTemplates) {
+    console.log("Instalando plantillas MCP en .agents/mcp-templates/ ...");
+    if (!fs.existsSync(MCP_SRC)) {
+      console.warn(`  [WARN] Carpeta mcp-templates/ no encontrada en ${MCP_SRC}`);
+    } else {
+      for (const entry of fs.readdirSync(MCP_SRC, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const relDst = `.agents/mcp-templates/${entry.name}`;
+        const res = copyFileNonDestructive(
+          path.join(MCP_SRC, entry.name),
+          path.join(baseDir, relDst),
+          relDst,
+          opts
+        );
+        if (res === "created" || res === "updated") writtenFiles += 1;
+        if (res === "skip") skippedFiles += 1;
       }
     }
   }
 
   console.log("--------------------------------------------------");
   console.log(
-    `Listo: ${processedDirs} ruta(s) de skills procesadas, ${writtenAdapters} adaptador(es) escritos, ${skippedAdapters} omitido(s).`
+    `Listo: ${processedDirs} ruta(s) de skills procesadas, ${writtenFiles} archivo(s) de config/MCP escritos, ${skippedFiles} omitido(s).`
   );
   console.log("Siguiente paso: abre tu proyecto Unity en tu agente de IA y usa un prompt simple (ver PROMPTS.md).");
+}
+
+function checkCommandAvailable(cmd) {
+  const probe = process.platform === "win32" ? "where" : "which";
+  const res = spawnSync(probe, [cmd], { stdio: "ignore" });
+  return res.status === 0;
+}
+
+function runDoctor(opts) {
+  const targetDir = path.resolve(opts.target);
+  if (!fs.existsSync(targetDir) || !fs.statSync(targetDir).isDirectory()) {
+    fail(`El directorio a diagnosticar no existe: ${targetDir}`);
+  }
+
+  console.log("==================================================");
+  console.log(` unity-agent-skills v${readVersion()} — Doctor`);
+  console.log("==================================================");
+  console.log(`Proyecto: ${targetDir}\n`);
+
+  // 1. Unity version
+  const verFile = path.join(targetDir, "ProjectSettings", "ProjectVersion.txt");
+  if (fs.existsSync(verFile)) {
+    const content = fs.readFileSync(verFile, "utf8");
+    const match = content.match(/m_EditorVersion:\s*(\S+)/);
+    const version = match ? match[1] : "desconocida";
+    console.log(`[OK] Proyecto Unity detectado: ${version}`);
+    if (version.startsWith("6000.")) {
+      console.log("     -> Unity 6 nativo: usa linearVelocity, Awaitable, Cinemachine 3, APV y Render Graph.");
+    } else if (version.startsWith("2022.3")) {
+      console.log("     -> Unity 2022.3 LTS: aplica las notas de compatibilidad LTS (velocity, corrutinas, etc.).");
+    }
+  } else {
+    console.log("[INFO] No se encontró ProjectSettings/ProjectVersion.txt (¿carpeta vacía o fuera de Unity?).");
+  }
+
+  // 2. Unity packages
+  const manifestFile = path.join(targetDir, "Packages", "manifest.json");
+  if (fs.existsSync(manifestFile)) {
+    console.log("\nPaquetes Unity detectados (Packages/manifest.json):");
+    try {
+      const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+      const deps = manifest.dependencies || {};
+      for (const pkg of KNOWN_UNITY_PACKAGES) {
+        const ver = deps[pkg.id];
+        if (ver) {
+          console.log(`  [✓] ${pkg.label.padEnd(28)} ${pkg.id}@${ver}`);
+        } else {
+          console.log(`  [ ] ${pkg.label.padEnd(28)} (no instalado)`);
+        }
+      }
+    } catch (err) {
+      console.log(`  [WARN] No se pudo leer manifest.json: ${err.message}`);
+    }
+  } else {
+    console.log("\n[INFO] No se encontró Packages/manifest.json.");
+  }
+
+  // 3. Installed skills & adapters
+  console.log("\nSkills instaladas en el proyecto:");
+  const uniqueSkillDirs = [...new Set(Object.values(AGENT_MAPPING).map((m) => m.skillDest))];
+  let foundAny = false;
+  for (const rel of uniqueSkillDirs) {
+    const full = path.join(targetDir, rel);
+    if (!fs.existsSync(full)) continue;
+    const count = fs
+      .readdirSync(full, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && fs.existsSync(path.join(full, e.name, "SKILL.md"))).length;
+    console.log(`  [✓] ${rel.padEnd(22)} ${count} skill(s)`);
+    foundAny = true;
+  }
+  if (!foundAny) {
+    console.log("  [ ] Ninguna carpeta de skills encontrada aún. Instala con --target <ruta> --agent all.");
+  }
+
+  const mcpDir = path.join(targetDir, ".agents", "mcp-templates");
+  console.log(`  [${fs.existsSync(mcpDir) ? "✓" : " "}] .agents/mcp-templates/ ${fs.existsSync(mcpDir) ? "presente" : "(opcional: usa --with-mcp-templates)"}`);
+
+  // 4. Local toolchain for 3D / MCP
+  console.log("\nHerramientas locales (para CLI / Blender MCP / Tripo / Meshy / MPFB 2):");
+  const tools = [
+    { name: "node", purpose: "CLI npx" },
+    { name: "git", purpose: "Control de versiones / skills" },
+    { name: "python3", purpose: "Validador y exportador local" },
+    { name: "blender", purpose: "Modelado bpy, LODs y MPFB 2" },
+    { name: "uvx", purpose: "Servidores blender-mcp / tripo-mcp" },
+  ];
+  for (const tool of tools) {
+    const ok = checkCommandAvailable(tool.name);
+    console.log(`  [${ok ? "✓" : " "}] ${tool.name.padEnd(10)} ${ok ? "disponible" : "no encontrado en PATH"} — ${tool.purpose}`);
+  }
+  console.log("\nDiagnóstico finalizado.");
 }
 
 function runExport(opts) {
@@ -502,6 +674,10 @@ function main() {
   }
   if (opts.list || command === "list") {
     listSkillsGrouped();
+    return;
+  }
+  if (command === "doctor") {
+    runDoctor(opts);
     return;
   }
   if (command === "export") {

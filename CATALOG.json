@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "standard": "agentskills.io",
   "unity_target": "Unity 6 (6000.x) with Unity 2022.3 LTS compatibility notes",
   "categories": [
@@ -10,18 +10,23 @@
     },
     {
       "id": "gameplay",
-      "label": "Mecánicas Core",
-      "description": "Input System, Cinemachine, controladores con game feel, combate y FSM de enemigos."
+      "label": "Mecánicas Core y Animación",
+      "description": "Input System, Cinemachine, controladores con game feel, combate, FSM de enemigos y animación/IK."
+    },
+    {
+      "id": "3d-pipeline",
+      "label": "Pipeline 3D (IA + Blender + MPFB 2)",
+      "description": "Generación 3D con Tripo/Meshy/CC0, limpieza/LODs con Blender MCP, humanos realistas MPFB 2 e importación FBX/GLB."
     },
     {
       "id": "systems",
-      "label": "Sistemas y UI",
-      "description": "UI Toolkit/uGUI reactivo, inventario por ScriptableObject y guardado JSON atómico."
+      "label": "Sistemas, UI, Red y Narrativa",
+      "description": "UI Toolkit/uGUI, inventario/save atómico, diálogos/quests, multiplayer NGO 2.x y localización/accesibilidad."
     },
     {
       "id": "visuals-audio",
-      "label": "Arte Técnico, Audio y Polish",
-      "description": "Shaders URP SRP-Batcher, Render Graph, pooling de audio, AudioMixer y game juice."
+      "label": "Arte Técnico, Niveles, Audio y Polish",
+      "description": "Level design/iluminación APV, procedural por semilla, shaders URP, Render Graph, audio y game juice."
     },
     {
       "id": "quality-release",
@@ -34,14 +39,14 @@
       "name": "unity-game-director",
       "title": "Game Director (Orquestador)",
       "category": "foundation",
-      "summary": "Convierte un prompt simple en un Vertical Slice jugable en 5 fases encadenando las skills correctas.",
+      "summary": "Convierte un prompt simple en un Vertical Slice jugable en 5 fases (+ pipeline 3D opcional) encadenando skills.",
       "path": "skills/unity-game-director/SKILL.md",
       "references": [
         "skills/unity-game-director/references/vertical-slice-templates.md"
       ],
       "sample_prompts": [
         "Crea un platformer 2D estilo Celeste con dash y doble salto.",
-        "Quiero un roguelike top-down 2D de acción en Unity 6."
+        "Quiero un juego 3D realista en tercera persona en Unity 6."
       ],
       "tags": ["vertical-slice", "planning", "mvp", "genres", "orchestrator"]
     },
@@ -136,6 +141,81 @@
       "tags": ["ai", "fsm", "navmesh", "enemies", "vision-sensor", "waves"]
     },
     {
+      "name": "unity-animation-and-rigging",
+      "title": "Animation and Rigging",
+      "category": "gameplay",
+      "summary": "Animator con hashes cacheados, Blend Trees, AvatarMask, Root Motion vs In-Place, Animation Rigging (IK) y Mixamo.",
+      "path": "skills/unity-animation-and-rigging/SKILL.md",
+      "references": [
+        "skills/unity-animation-and-rigging/references/animation-rigging-templates.md"
+      ],
+      "sample_prompts": [
+        "Conecta mi controlador a un Animator con Blend Tree Idle/Walk/Run.",
+        "Configura retargeting Humanoid de Mixamo en un personaje de MPFB 2."
+      ],
+      "tags": ["animation", "animator", "blend-tree", "ik", "rigging", "mixamo"]
+    },
+    {
+      "name": "unity-ai-3d-assets",
+      "title": "AI 3D Assets (Tripo / Meshy / CC0)",
+      "category": "3d-pipeline",
+      "summary": "Genera props/criaturas con Tripo AI, Meshy AI o Poly Haven CC0 vía Blender MCP / Tripo MCP / Meshy MCP.",
+      "path": "skills/unity-ai-3d-assets/SKILL.md",
+      "references": [
+        "skills/unity-ai-3d-assets/references/ai-3d-mcp-setup.md"
+      ],
+      "sample_prompts": [
+        "Genera con Tripo o Meshy un cofre medieval estilizado low-poly y tráelo a Blender.",
+        "Descarga texturas y props CC0 de Poly Haven vía Blender MCP."
+      ],
+      "tags": ["tripo", "meshy", "blender-mcp", "ai-3d", "poly-haven", "text-to-3d"]
+    },
+    {
+      "name": "unity-blender-modeling-prep",
+      "title": "Blender Modeling & Prep (bpy)",
+      "category": "3d-pipeline",
+      "summary": "Kits modulares y limpieza de mallas IA con bpy: escala métrica, pivote base, decimate, normales y LOD0/1/2 + collider.",
+      "path": "skills/unity-blender-modeling-prep/SKILL.md",
+      "references": [
+        "skills/unity-blender-modeling-prep/references/blender-bpy-recipes.md"
+      ],
+      "sample_prompts": [
+        "Limpia este modelo de Meshy en Blender, centra el pivote abajo y bájalo a 5k tris.",
+        "Genera automáticamente LOD0, LOD1, LOD2 y un collider convexo."
+      ],
+      "tags": ["blender", "bpy", "retopology", "decimate", "lod", "collider", "modular"]
+    },
+    {
+      "name": "unity-mpfb2-characters",
+      "title": "MPFB 2 Realistic Humans",
+      "category": "3d-pipeline",
+      "summary": "Humanos realistas e hiperrealistas con MPFB 2 en Blender, rig GameEngine/Mixamo, Export Copy, visemes y URP/HDRP SSS.",
+      "path": "skills/unity-mpfb2-characters/SKILL.md",
+      "references": [
+        "skills/unity-mpfb2-characters/references/mpfb2-unity-workflow.md"
+      ],
+      "sample_prompts": [
+        "Crea un personaje humano hiperrealista con MPFB 2 y prepáralo para Unity 6.",
+        "Prepara un Export Copy de MPFB 2 con rig GameEngine y visemes faciales."
+      ],
+      "tags": ["mpfb2", "makehuman", "hyperrealistic", "humanoid", "sss", "characters"]
+    },
+    {
+      "name": "unity-3d-import-pipeline",
+      "title": "3D Import Pipeline (FBX / GLB)",
+      "category": "3d-pipeline",
+      "summary": "Exportación Blender -> Unity 6 (FBX vs GLB/glTFast), conversión Roughness -> Smoothness y AssetPostprocessor.",
+      "path": "skills/unity-3d-import-pipeline/SKILL.md",
+      "references": [
+        "skills/unity-3d-import-pipeline/references/blender-to-unity-pipeline.md"
+      ],
+      "sample_prompts": [
+        "Exporta estos props de Blender a Unity 6 URP sin problemas de rotación ni escala.",
+        "Crea un AssetPostprocessor que configure Humanoid, LODs y colliders automáticamente."
+      ],
+      "tags": ["fbx", "glb", "gltfast", "assetpostprocessor", "pbr", "roughness"]
+    },
+    {
       "name": "unity-ui-and-hud",
       "title": "UI and HUD",
       "category": "systems",
@@ -164,6 +244,81 @@
         "Implementa guardar y cargar partida en JSON de forma segura."
       ],
       "tags": ["inventory", "save-system", "json", "atomic-write", "persistence"]
+    },
+    {
+      "name": "unity-dialogue-and-quests",
+      "title": "Dialogue and Quests",
+      "category": "systems",
+      "summary": "Diálogos ramificados con DialogueSO y misiones con QuestTracker (C# puro + ISaveable) integrados con IInteractable.",
+      "path": "skills/unity-dialogue-and-quests/SKILL.md",
+      "references": [
+        "skills/unity-dialogue-and-quests/references/dialogue-quest-templates.md"
+      ],
+      "sample_prompts": [
+        "Crea un sistema de diálogos con NPCs y opciones de respuesta.",
+        "Añade misiones con objetivos de recolectar y derrotar enemigos guardables en JSON."
+      ],
+      "tags": ["dialogue", "npc", "quests", "narrative", "saveable"]
+    },
+    {
+      "name": "unity-multiplayer-netcode",
+      "title": "Multiplayer (Netcode NGO 2.x)",
+      "category": "systems",
+      "summary": "Multijugador autoritativo con Netcode for GameObjects 2.x (NetworkVariable, [Rpc(SendTo.*)]) y Multiplayer Play Mode.",
+      "path": "skills/unity-multiplayer-netcode/SKILL.md",
+      "references": [
+        "skills/unity-multiplayer-netcode/references/netcode-ngo2-templates.md"
+      ],
+      "sample_prompts": [
+        "Convierte mi jugador y sistema de vida a multijugador con Netcode 2.",
+        "Explícame cómo probar 2 jugadores a la vez con Multiplayer Play Mode."
+      ],
+      "tags": ["multiplayer", "netcode", "ngo", "networkvariable", "rpc", "co-op"]
+    },
+    {
+      "name": "unity-localization-and-accessibility",
+      "title": "Localization & Accessibility",
+      "category": "systems",
+      "summary": "Unity Localization (multi-idioma en caliente), subtítulos, escala de texto, rebinding de teclas y reducción de flashes.",
+      "path": "skills/unity-localization-and-accessibility/SKILL.md",
+      "references": [
+        "skills/unity-localization-and-accessibility/references/localization-a11y-templates.md"
+      ],
+      "sample_prompts": [
+        "Añade soporte español/inglés con Unity Localization y cambio en vivo.",
+        "Implementa remapeo de teclas/mando con el New Input System y guardado."
+      ],
+      "tags": ["localization", "i18n", "accessibility", "subtitles", "rebinding"]
+    },
+    {
+      "name": "unity-level-design-and-lighting",
+      "title": "Level Design & Lighting",
+      "category": "visuals-audio",
+      "summary": "Graybox métrico (ProBuilder / Tilemap CompositeCollider2D), Adaptive Probe Volumes (APV), niebla y ACES Bloom.",
+      "path": "skills/unity-level-design-and-lighting/SKILL.md",
+      "references": [
+        "skills/unity-level-design-and-lighting/references/lighting-level-templates.md"
+      ],
+      "sample_prompts": [
+        "Diseña la iluminación y post-procesado atmosférico para un dungeon oscuro en URP.",
+        "Configura Adaptive Probe Volumes (APV) y Reflection Probes en Unity 6."
+      ],
+      "tags": ["level-design", "probuilder", "lighting", "apv", "post-processing"]
+    },
+    {
+      "name": "unity-procedural-generation",
+      "title": "Procedural Generation",
+      "category": "visuals-audio",
+      "summary": "Dungeons BSP, mapas Perlin/FBM y prop scatter deterministas por semilla (seed) en C# puro testeable.",
+      "path": "skills/unity-procedural-generation/SKILL.md",
+      "references": [
+        "skills/unity-procedural-generation/references/procedural-gen-templates.md"
+      ],
+      "sample_prompts": [
+        "Genera dungeons roguelike aleatorios por semilla con salas conectadas.",
+        "Crea un generador de mapas con ruido Perlin por octavas para biomas."
+      ],
+      "tags": ["procedural", "bsp", "dungeon", "seed", "perlin", "roguelike"]
     },
     {
       "name": "unity-shaders-and-vfx",

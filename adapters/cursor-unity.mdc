@@ -1,38 +1,32 @@
 ---
-description: Reglas universales de Unity 6 y enrutamiento hacia unity-agent-skills (.cursor/skills/)
+description: Reglas universales de Unity 6 + Pipeline 3D (Blender/Tripo/Meshy/MPFB 2) y enrutamiento hacia unity-agent-skills (.cursor/skills/)
 globs:
   - "Assets/**/*.cs"
   - "Assets/**/*.shader"
   - "Assets/**/*.hlsl"
   - "Assets/**/*.uxml"
   - "Assets/**/*.uss"
+  - "ArtSource/**/*.py"
   - "Packages/manifest.json"
 alwaysApply: true
 ---
 
-# Unity Agent Skills (Cursor)
+# Unity Agent Skills v2.0.0 (Cursor)
 
 Antes de editar código en este proyecto:
 1. Detecta la versión en `ProjectSettings/ProjectVersion.txt` (`6000.x` vs `2022.3 LTS`) y paquetes en `Packages/manifest.json`.
 2. Lee la skill correspondiente en `.cursor/skills/<skill-name>/SKILL.md` (y sus `references/` solo si hacen falta).
 
-## Mapa rápido de skills
-- Juego completo / prototipo → `unity-game-director`
-- Arquitectura / `.asmdef` / SO Events → `unity-project-architecture`
-- Escenas / prefabs / Editor scripts → `unity-editor-automation`
-- New Input System / Cinemachine → `unity-input-and-camera`
-- Controlador de jugador 2D/3D → `unity-player-controller`
-- Combate / salud / hitboxes / pooling → `unity-combat-and-gameplay`
-- IA / enemigos / FSM / NavMesh → `unity-ai-and-enemies`
-- UI Toolkit / uGUI / HUD / pausa → `unity-ui-and-hud`
-- Inventario / guardado JSON atómico → `unity-inventory-and-save`
-- Shaders URP / Render Graph / VFX → `unity-shaders-and-vfx`
-- AudioMixer / pooling / hitstop / juice → `unity-audio-and-juice`
-- Tests EditMode/PlayMode / debugging → `unity-testing-and-debugging`
-- Rendimiento / Zero-GC / URP GPU Drawer → `unity-performance-optimization`
-- Build CLI / IL2CPP / Git LFS / CI/CD → `unity-build-and-release`
+## Mapa rápido de las 24 skills
+- **Fundación**: `unity-game-director`, `unity-project-architecture`, `unity-editor-automation`
+- **Gameplay y Animación**: `unity-input-and-camera`, `unity-player-controller`, `unity-combat-and-gameplay`, `unity-ai-and-enemies`, `unity-animation-and-rigging`
+- **Pipeline 3D (IA + Blender + MPFB 2)**: `unity-ai-3d-assets` (Tripo/Meshy/CC0), `unity-blender-modeling-prep` (`bpy`, decimate, LODs), `unity-mpfb2-characters` (humanos realistas/hiperrealistas), `unity-3d-import-pipeline` (FBX/GLB, `AssetPostprocessor`)
+- **Sistemas, Red y Narrativa**: `unity-ui-and-hud`, `unity-inventory-and-save`, `unity-dialogue-and-quests`, `unity-multiplayer-netcode`, `unity-localization-and-accessibility`
+- **Arte Técnico y Niveles**: `unity-level-design-and-lighting`, `unity-procedural-generation`, `unity-shaders-and-vfx`, `unity-audio-and-juice`
+- **Calidad y Release**: `unity-testing-and-debugging`, `unity-performance-optimization`, `unity-build-and-release`
 
 ## Reglas obligatorias
 - **Nunca edites `.unity` ni `.prefab` YAML manualmente**; crea scripts bajo `Assets/_Project/Scripts/Editor/` con `[MenuItem("Tools/GameSetup/...")]`.
-- **Unity 6**: usa `linearVelocity`, `FindFirstObjectByType<T>()`, `Awaitable` y `Unity.Cinemachine`.
-- **Código limpio**: `Assets/_Project/`, `namespace`, `[SerializeField] private`, cero `GameObject.Find` o LINQ en `Update`, y APIs `NonAlloc` / `ObjectPool<T>`.
+- **Pipeline 3D**: guarda backup `.blend` antes de `bpy`; en MPFB 2 usa rig/material `GameEngine` y Export Copy.
+- **Unity 6**: usa `linearVelocity`, `FindFirstObjectByType<T>()`, `Awaitable`, `Unity.Cinemachine` y NGO 2.x `[Rpc(SendTo.*)]`.
+- **Código limpio**: `Assets/_Project/`, `namespace`, `[SerializeField] private`, cero `GameObject.Find` o LINQ en `Update`, `NonAlloc` y `ObjectPool<T>`.

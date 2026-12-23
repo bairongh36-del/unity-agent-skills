@@ -5,13 +5,14 @@ Este repositorio contiene **habilidades reutilizables de desarrollo de videojueg
 ## Estructura del repositorio
 
 - `skills/<skill-name>/SKILL.md` — Habilidad principal (frontmatter YAML + flujo paso a paso, máximo 500 líneas).
-- `skills/<skill-name>/references/*.md` — Plantillas C#, HLSL, UXML/USS, JSON y checklists bajo demanda.
+- `skills/<skill-name>/references/*.md` — Plantillas C#, Python `bpy`, HLSL, UXML/USS, JSON y checklists bajo demanda.
 - `adapters/` — Archivos de reglas/enrutamiento listos para instalarse en proyectos Unity (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, Copilot, Cursor, Windsurf, Cline/Roo).
-- `package.json` y `bin/cli.mjs` — CLI Node.js sin dependencias para instalar/exportar directamente con `npx`.
+- `mcp-templates/` — Plantillas JSON seguras (sin API keys) para **Blender MCP**, **Tripo MCP**, **Meshy Remote MCP** y **Unity MCP**.
+- `package.json` y `bin/cli.mjs` — CLI Node.js `v2.0.0` sin dependencias (`install`, `list`, `doctor`, `export`) para `npx`.
 - `scripts/install.sh` y `scripts/install.ps1` — Instaladores multi-agente offline (Linux/macOS/Windows).
-- `scripts/validate_skills.py` — Validador automático del estándar `agentskills.io`, enlaces, `CATALOG.json`, adaptadores y `package.json`.
+- `scripts/validate_skills.py` — Validador automático de `agentskills.io`, enlaces, `CATALOG.json`, adaptadores, `mcp-templates/` y `package.json`.
 - `scripts/export_prompt_pack.py` — Exportador a un único Markdown para agentes web sin acceso local a archivos.
-- `CATALOG.json` — Índice estructurado de categorías y las 14 habilidades.
+- `CATALOG.json` — Índice estructurado de las 6 categorías y 24 habilidades (`v2.0.0`).
 - `PROMPTS.md` — Recetario de prompts cortos listos para copiar y pegar.
 
 ## Convenciones obligatorias al editar este repositorio

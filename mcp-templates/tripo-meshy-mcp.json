@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "tripo": {
+      "command": "uvx",
+      "args": [
+        "tripo-mcp"
+      ],
+      "env": {
+        "TRIPO_API_KEY": "${TRIPO_API_KEY}"
+      }
+    },
+    "meshy": {
+      "url": "https://api.meshy.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MESHY_API_KEY}"
+      }
+    }
+  }
+}

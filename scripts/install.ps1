@@ -11,6 +11,7 @@ param(
     [string]$Target = ".",
     [string]$Agent = "all",
     [string]$Skills = "all",
+    [switch]$WithMcpTemplates,
     [switch]$Global,
     [switch]$Symlink,
     [switch]$NoAdapters,
@@ -26,21 +27,23 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = Split-Path -Parent $ScriptDir
 $SkillsSrc = Join-Path $RepoRoot "skills"
 $AdaptersSrc = Join-Path $RepoRoot "adapters"
+$McpSrc = Join-Path $RepoRoot "mcp-templates"
 
 $AllAgents = @("universal", "antigravity", "claude", "cursor", "codex", "gemini", "copilot", "windsurf", "cline", "roo", "opencode")
 
 function Show-Usage {
     Write-Host "Uso: .\scripts\install.ps1 [opciones]"
-    Write-Host "  -Target <ruta>   Directorio raíz del proyecto Unity (default: .)"
-    Write-Host "  -Agent <lista>   all (default) o coma-separado: $($AllAgents -join ', ')"
-    Write-Host "  -Skills <lista>  all (default) o nombres de skills separados por comas"
-    Write-Host "  -Global          Instala en rutas globales de usuario (~)"
-    Write-Host "  -Symlink         Crea enlaces simbólicos en lugar de copiar"
-    Write-Host "  -NoAdapters      Instala solo skills/, sin AGENTS.md ni reglas"
-    Write-Host "  -Force           Sobrescribe adaptadores existentes (crea backup .bak)"
-    Write-Host "  -DryRun          Muestra los cambios sin escribir en disco"
-    Write-Host "  -List            Lista las skills disponibles"
-    Write-Host "  -Help            Muestra esta ayuda"
+    Write-Host "  -Target <ruta>     Directorio raíz del proyecto Unity (default: .)"
+    Write-Host "  -Agent <lista>     all (default) o coma-separado: $($AllAgents -join ', ')"
+    Write-Host "  -Skills <lista>    all (default) o nombres de skills separados por comas"
+    Write-Host "  -WithMcpTemplates  Copia mcp-templates/ a <target>/.agents/mcp-templates/"
+    Write-Host "  -Global            Instala en rutas globales de usuario (~)"
+    Write-Host "  -Symlink           Crea enlaces simbólicos en lugar de copiar"
+    Write-Host "  -NoAdapters        Instala solo skills/, sin AGENTS.md ni reglas"
+    Write-Host "  -Force             Sobrescribe adaptadores existentes (crea backup .bak)"
+    Write-Host "  -DryRun            Muestra los cambios sin escribir en disco"
+    Write-Host "  -List              Lista las skills disponibles"
+    Write-Host "  -Help              Muestra esta ayuda"
 }
 
 if ($Help) {
@@ -227,5 +230,50 @@ if (-not $NoAdapters -and -not $Global) {
     }
 }
 
+if ($WithMcpTemplates) {
+    Write-Host "Instalando plantillas MCP en .agents/mcp-templates/ ..."
+    if (-not (Test-Path $McpSrc)) {
+        Write-Warning "Carpeta mcp-templates/ no encontrada en $McpSrc"
+    } else {
+        Get-ChildItem -Path $McpSrc -File | ForEach-Object {
+            $relDst = ".agents/mcp-templates/$($_.Name)"
+            $dstFile = Join-Path $BaseDir $relDst
+            if (Test-Path $dstFile) {
+                $srcHash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
+                $dstHash = (Get-FileHash $dstFile -Algorithm SHA256).Hash
+                if ($srcHash -eq $dstHash) {
+                    Write-Host "  [OK] $relDst ya está actualizado."
+                    return
+                }
+                if (-not $Force) {
+                    Write-Host "  [SKIP] $relDst ya existe y difiere. Usa -Force para reemplazar (crea .bak)."
+                    $SkippedAdapters++
+                    return
+                }
+                if ($DryRun) {
+                    Write-Host "  [DRY-RUN] Respaldaría $relDst -> $relDst.bak y sobrescribiría."
+                    return
+                }
+                Copy-Item -Path $dstFile -Destination "$dstFile.bak" -Force
+                Copy-Item -Path $_.FullName -Destination $dstFile -Force
+                Write-Host "  [UPDATED] $relDst (respaldo guardado en $relDst.bak)"
+                $WrittenAdapters++
+            } else {
+                if ($DryRun) {
+                    Write-Host "  [DRY-RUN] Crearía $relDst"
+                    return
+                }
+                $dstDir = Split-Path -Parent $dstFile
+                if ($dstDir) {
+                    New-Item -ItemType Directory -Force -Path $dstDir | Out-Null
+                }
+                Copy-Item -Path $_.FullName -Destination $dstFile -Force
+                Write-Host "  [CREATED] $relDst"
+                $WrittenAdapters++
+            }
+        }
+    }
+}
+
 Write-Host "--------------------------------------------------"
-Write-Host "Listo: $($SkillDests.Count) ruta(s) de skills procesadas, $WrittenAdapters adaptador(es) escritos, $SkippedAdapters omitido(s)."
+Write-Host "Listo: $($SkillDests.Count) ruta(s) de skills procesadas, $WrittenAdapters archivo(s) de config/MCP escritos, $SkippedAdapters omitido(s)."

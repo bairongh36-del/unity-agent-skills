@@ -331,6 +331,49 @@ def validate_package_json() -> List[str]:
     return errors
 
 
+def validate_mcp_templates() -> List[str]:
+    errors: List[str] = []
+    mcp_dir = REPO_ROOT / "mcp-templates"
+    if not mcp_dir.is_dir():
+        return ["Missing mcp-templates/ directory"]
+
+    expected = ["README.md", "blender-mcp.json", "tripo-meshy-mcp.json", "unity-mcp.json"]
+    for fname in expected:
+        fpath = mcp_dir / fname
+        if not fpath.is_file() or fpath.stat().st_size == 0:
+            errors.append(f"Missing or empty MCP template file: mcp-templates/{fname}")
+            continue
+        if fname.endswith(".json"):
+            raw = fpath.read_text(encoding="utf-8")
+            try:
+                data = json.loads(raw)
+            except json.JSONDecodeError as exc:
+                errors.append(f"mcp-templates/{fname} invalid JSON: {exc}")
+                continue
+            if not isinstance(data.get("mcpServers"), dict) or not data["mcpServers"]:
+                errors.append(f"mcp-templates/{fname} must define non-empty 'mcpServers' object")
+            # Basic secret hygiene check: reject obvious real keys inside templates.
+            if re.search(r"(sk-[A-Za-z0-9]{20,}|msy_[A-Za-z0-9]{16,}|tsk_[A-Za-z0-9]{16,})", raw):
+                errors.append(f"mcp-templates/{fname} appears to contain a hardcoded API key")
+
+    return errors
+
+
+def validate_version_sync() -> List[str]:
+    errors: List[str] = []
+    pkg_path = REPO_ROOT / "package.json"
+    if not pkg_path.is_file() or not CATALOG_PATH.is_file():
+        return errors
+    try:
+        pkg_ver = json.loads(pkg_path.read_text(encoding="utf-8")).get("version")
+        cat_ver = json.loads(CATALOG_PATH.read_text(encoding="utf-8")).get("version")
+        if pkg_ver != cat_ver:
+            errors.append(f"Version mismatch: package.json={pkg_ver!r} vs CATALOG.json={cat_ver!r}")
+    except json.JSONDecodeError:
+        pass
+    return errors
+
+
 def main() -> int:
     if not SKILLS_DIR.is_dir():
         print("ERROR: skills/ directory not found.", file=sys.stderr)
@@ -351,12 +394,14 @@ def main() -> int:
         all_warnings.extend(warns)
         status = "OK" if not errs else "FAIL"
         line_count = len((sdir / "SKILL.md").read_text(encoding="utf-8").splitlines()) if (sdir / "SKILL.md").is_file() else 0
-        print(f"  [{status}] {sdir.name:<32} ({line_count:>3} lines)")
+        print(f"  [{status}] {sdir.name:<36} ({line_count:>3} lines)")
 
     actual_names = [d.name for d in skill_dirs]
     all_errors.extend(validate_catalog(actual_names))
     all_errors.extend(validate_configs_and_adapters())
     all_errors.extend(validate_package_json())
+    all_errors.extend(validate_mcp_templates())
+    all_errors.extend(validate_version_sync())
 
     if all_warnings:
         print("\nWarnings:")
@@ -371,7 +416,7 @@ def main() -> int:
 
     print(
         f"\nPASS: {len(skill_dirs)} skills validated, CATALOG.json synced, "
-        f"{len(EXPECTED_ADAPTERS)} adapters & package.json verified, 0 errors."
+        f"{len(EXPECTED_ADAPTERS)} adapters, mcp-templates & package.json verified, 0 errors."
     )
     return 0
 

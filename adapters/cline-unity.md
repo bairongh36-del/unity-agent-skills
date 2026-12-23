@@ -1,26 +1,19 @@
-# Cline / Roo Code Rules — Unity Agent Skills
+# Cline / Roo Code Rules — Unity Agent Skills v2.0.0
 
 Usa las habilidades instaladas en `.roo/skills/<nombre>/SKILL.md` (o `.agents/skills/`). Sigue `AGENTS.md` si está presente en la raíz del proyecto.
 
 ## Flujo obligatorio
 1. Lee `ProjectSettings/ProjectVersion.txt` (`6000.x` vs `2022.3 LTS`) y `Packages/manifest.json`.
-2. Carga solo la skill que corresponda antes de editar:
-   - `unity-game-director` (prototipo/juego completo)
-   - `unity-project-architecture` (estructura `Assets/_Project/`, `.asmdef`, eventos SO)
-   - `unity-editor-automation` (escenas, prefabs y assets vía `[MenuItem]`)
-   - `unity-input-and-camera` (New Input System, Cinemachine 3/2)
-   - `unity-player-controller` (2D platformer, top-down, TPS, FPS)
-   - `unity-combat-and-gameplay` (salud, daño, hitbox, combos, ObjectPool)
-   - `unity-ai-and-enemies` (FSM modular, NavMesh, sensores, spawner)
-   - `unity-ui-and-hud` (UI Toolkit, uGUI/TMP, pausa, Safe Area)
-   - `unity-inventory-and-save` (ScriptableObject items, JSON atómico versionado)
-   - `unity-shaders-and-vfx` (URP, SRP Batcher, Render Graph, MaterialPropertyBlock)
-   - `unity-audio-and-juice` (SoundCueSO, AudioMixer dB, hitstop, squash & stretch)
-   - `unity-testing-and-debugging` (EditMode/PlayMode NUnit, Gizmos)
-   - `unity-performance-optimization` (Profiler, Zero-GC, GPU Resident Drawer)
-   - `unity-build-and-release` (BuildPipeline CLI, IL2CPP, Git LFS, CI/CD)
+2. Carga solo la skill que corresponda antes de editar (24 skills):
+   - **Fundación**: `unity-game-director`, `unity-project-architecture`, `unity-editor-automation`
+   - **Gameplay y Animación**: `unity-input-and-camera`, `unity-player-controller`, `unity-combat-and-gameplay`, `unity-ai-and-enemies`, `unity-animation-and-rigging`
+   - **Pipeline 3D**: `unity-ai-3d-assets` (Tripo/Meshy/Poly Haven), `unity-blender-modeling-prep` (`bpy`, decimate, LODs), `unity-mpfb2-characters` (humanos MPFB 2), `unity-3d-import-pipeline` (FBX/GLB, `AssetPostprocessor`)
+   - **Sistemas y Red**: `unity-ui-and-hud`, `unity-inventory-and-save`, `unity-dialogue-and-quests`, `unity-multiplayer-netcode`, `unity-localization-and-accessibility`
+   - **Niveles y Arte**: `unity-level-design-and-lighting`, `unity-procedural-generation`, `unity-shaders-and-vfx`, `unity-audio-and-juice`
+   - **Calidad y Release**: `unity-testing-and-debugging`, `unity-performance-optimization`, `unity-build-and-release`
 
 ## Reglas permanentes
 - Nunca edites `.unity` ni `.prefab` YAML manualmente: usa scripts de Editor bajo `Assets/_Project/Scripts/Editor/`.
-- Unity 6 por defecto: `linearVelocity`, `FindFirstObjectByType<T>()`, `Awaitable`, `Unity.Cinemachine`.
+- En Blender MCP guarda `.blend` antes de correr `bpy`; en MPFB 2 usa rig/material `GameEngine` y Export Copy.
+- Unity 6 por defecto: `linearVelocity`, `FindFirstObjectByType<T>()`, `Awaitable`, `Unity.Cinemachine`, NGO 2.x `[Rpc(SendTo.*)]`.
 - Mantén cero allocaciones en `Update`/`FixedUpdate` y usa `[SerializeField] private` + `namespace`.

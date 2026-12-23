@@ -7,10 +7,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 SKILLS_SRC="$REPO_ROOT/skills"
 ADAPTERS_SRC="$REPO_ROOT/adapters"
+MCP_SRC="$REPO_ROOT/mcp-templates"
 
 TARGET="."
 AGENT_ARG="all"
 SKILLS_ARG="all"
+WITH_MCP_TEMPLATES=0
 GLOBAL_MODE=0
 USE_SYMLINK=0
 NO_ADAPTERS=0
@@ -25,21 +27,22 @@ usage() {
 Uso: ./scripts/install.sh [opciones]
 
 Opciones:
-  --target <ruta>      Directorio raíz del proyecto Unity (default: .)
-  --agent <lista>      all (default) o lista separada por comas:
-                       universal, antigravity, claude, cursor, codex,
-                       gemini, copilot, windsurf, cline, roo, opencode
-  --skills <lista>     all (default) o nombres de skills separados por comas
-  --global             Instala en rutas globales de usuario (~/.<agente>/skills)
-  --symlink            Crea enlaces simbólicos en lugar de copiar archivos
-  --no-adapters        Instala solo las carpetas skills/, sin AGENTS.md/reglas
-  --force              Sobrescribe adaptadores existentes (crea backup .bak)
-  --dry-run            Muestra qué se instalaría sin escribir cambios
-  --list               Lista las skills disponibles y termina
-  --help               Muestra esta ayuda
+  --target <ruta>       Directorio raíz del proyecto Unity (default: .)
+  --agent <lista>       all (default) o lista separada por comas:
+                        universal, antigravity, claude, cursor, codex,
+                        gemini, copilot, windsurf, cline, roo, opencode
+  --skills <lista>      all (default) o nombres de skills separados por comas
+  --with-mcp-templates  Copia mcp-templates/ a <target>/.agents/mcp-templates/
+  --global              Instala en rutas globales de usuario (~/.<agente>/skills)
+  --symlink             Crea enlaces simbólicos en lugar de copiar archivos
+  --no-adapters         Instala solo las carpetas skills/, sin AGENTS.md/reglas
+  --force               Sobrescribe adaptadores existentes (crea backup .bak)
+  --dry-run             Muestra qué se instalaría sin escribir cambios
+  --list                Lista las skills disponibles y termina
+  --help                Muestra esta ayuda
 
 Ejemplos:
-  ./scripts/install.sh --target /ruta/a/mi-juego --agent all
+  ./scripts/install.sh --target /ruta/a/mi-juego --agent all --with-mcp-templates
   ./scripts/install.sh --target /ruta/a/mi-juego --agent claude,cursor
   ./scripts/install.sh --global --agent universal,claude,codex
   ./scripts/install.sh --target . --skills unity-game-director,unity-player-controller
@@ -66,6 +69,7 @@ while [[ $# -gt 0 ]]; do
     --skills)
       [[ $# -ge 2 ]] || { echo "Error: --skills requiere un valor." >&2; exit 1; }
       SKILLS_ARG="$2"; shift 2 ;;
+    --with-mcp-templates) WITH_MCP_TEMPLATES=1; shift ;;
     --global) GLOBAL_MODE=1; shift ;;
     --symlink) USE_SYMLINK=1; shift ;;
     --no-adapters) NO_ADAPTERS=1; shift ;;
@@ -314,6 +318,48 @@ if [[ "$NO_ADAPTERS" -eq 0 && "$GLOBAL_MODE" -eq 0 ]]; then
   done
 fi
 
+if [[ "$WITH_MCP_TEMPLATES" -eq 1 ]]; then
+  echo "Instalando plantillas MCP en .agents/mcp-templates/ ..."
+  if [[ ! -d "$MCP_SRC" ]]; then
+    echo "  [WARN] Carpeta mcp-templates/ no encontrada en $MCP_SRC" >&2
+  else
+    for src_file in "$MCP_SRC"/*; do
+      [[ -f "$src_file" ]] || continue
+      fname="$(basename "$src_file")"
+      rel_dst=".agents/mcp-templates/$fname"
+      dst_file="$BASE_DIR/$rel_dst"
+      if [[ -f "$dst_file" ]]; then
+        if cmp -s "$src_file" "$dst_file"; then
+          echo "  [OK] $rel_dst ya está actualizado."
+          continue
+        fi
+        if [[ "$FORCE" -eq 0 ]]; then
+          echo "  [SKIP] $rel_dst ya existe y difiere. Usa --force para reemplazar (crea .bak)."
+          SKIPPED_ADAPTERS=$((SKIPPED_ADAPTERS + 1))
+          continue
+        fi
+        if [[ "$DRY_RUN" -eq 1 ]]; then
+          echo "  [DRY-RUN] Respaldaría $rel_dst -> $rel_dst.bak y sobrescribiría."
+          continue
+        fi
+        cp "$dst_file" "$dst_file.bak"
+        cp "$src_file" "$dst_file"
+        echo "  [UPDATED] $rel_dst (respaldo guardado en $rel_dst.bak)"
+        INSTALLED_ADAPTERS=$((INSTALLED_ADAPTERS + 1))
+      else
+        if [[ "$DRY_RUN" -eq 1 ]]; then
+          echo "  [DRY-RUN] Crearía $rel_dst"
+          continue
+        fi
+        mkdir -p "$(dirname "$dst_file")"
+        cp "$src_file" "$dst_file"
+        echo "  [CREATED] $rel_dst"
+        INSTALLED_ADAPTERS=$((INSTALLED_ADAPTERS + 1))
+      fi
+    done
+  fi
+fi
+
 echo "--------------------------------------------------"
-echo "Listo: $INSTALLED_DIRS ruta(s) de skills procesadas, $INSTALLED_ADAPTERS adaptador(es) escritos, $SKIPPED_ADAPTERS omitido(s)."
+echo "Listo: $INSTALLED_DIRS ruta(s) de skills procesadas, $INSTALLED_ADAPTERS archivo(s) de config/MCP escritos, $SKIPPED_ADAPTERS omitido(s)."
 echo "Siguiente paso: abre tu proyecto en tu agente de IA y escribe un prompt simple (ver PROMPTS.md)."
