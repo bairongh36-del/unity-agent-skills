@@ -402,6 +402,9 @@ def main() -> int:
     all_errors.extend(validate_package_json())
     all_errors.extend(validate_mcp_templates())
     all_errors.extend(validate_version_sync())
+    genres_path = REPO_ROOT / "GENRES.md"
+    if not genres_path.is_file() or genres_path.stat().st_size == 0:
+        all_errors.append("Missing or empty GENRES.md")
 
     if all_warnings:
         print("\nWarnings:")
@@ -416,7 +419,7 @@ def main() -> int:
 
     print(
         f"\nPASS: {len(skill_dirs)} skills validated, CATALOG.json synced, "
-        f"{len(EXPECTED_ADAPTERS)} adapters, mcp-templates & package.json verified, 0 errors."
+        f"{len(EXPECTED_ADAPTERS)} adapters, mcp-templates, GENRES.md & package.json verified, 0 errors."
     )
     return 0
 

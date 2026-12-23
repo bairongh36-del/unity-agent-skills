@@ -63,14 +63,15 @@ Redacta un resumen compacto (máximo 15 líneas) con:
 - **Controles mínimos**: 2 a 4 acciones clave.
 - **Criterio de éxito ("Done")**: qué verá el usuario al abrir la escena generada y presionar Play.
 
-Consulta los blueprints por género en [references/vertical-slice-templates.md](references/vertical-slice-templates.md) para elegir paquetes, scripts y valores iniciales recomendados.
+Consulta los blueprints por género en [references/vertical-slice-templates.md](references/vertical-slice-templates.md) y activa la skill de género correspondiente (`unity-genre-*`, resumida en `GENRES.md` si está en el repo) **antes** de diseñar las mecánicas.
 
-### Paso 3: Orden exacto de ejecución en 5 fases
+### Paso 3: Orden exacto de ejecución en fases
 
 Invoca las skills en este orden (ejecuta solo las necesarias para el alcance pedido):
 
 | Fase | Objetivo | Skills a activar |
 | --- | --- | --- |
+| **0. Género** | Reglas, bucle central y feel propios del subgénero (ver `GENRES.md`) | `unity-genre-action-platformer` / `shooters-and-arcade` / `rpg-strategy-cards` / `horror-stealth-narrative` / `survival-sim-sandbox` / `racing-puzzle-rhythm-sports` |
 | **1. Base** | Carpetas `Assets/_Project/`, `.asmdef`, eventos SO y GameState | `unity-project-architecture` |
 | **2. Controles y Cámara** | `InputReaderSO`, cámara Cinemachine, controlador y animación/IK | `unity-input-and-camera` → `unity-player-controller` → `unity-animation-and-rigging` |
 | **3. Núcleo Jugable** | Combate, IA/enemigos, red (si es online), procedural y escena | `unity-combat-and-gameplay` → `unity-ai-and-enemies` → `unity-procedural-generation` / `unity-multiplayer-netcode` → `unity-editor-automation` |

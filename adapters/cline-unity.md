@@ -1,11 +1,12 @@
-# Cline / Roo Code Rules — Unity Agent Skills v2.0.0
+# Cline / Roo Code Rules — Unity Agent Skills v2.1.0
 
 Usa las habilidades instaladas en `.roo/skills/<nombre>/SKILL.md` (o `.agents/skills/`). Sigue `AGENTS.md` si está presente en la raíz del proyecto.
 
 ## Flujo obligatorio
 1. Lee `ProjectSettings/ProjectVersion.txt` (`6000.x` vs `2022.3 LTS`) y `Packages/manifest.json`.
-2. Carga solo la skill que corresponda antes de editar (24 skills):
+2. Carga primero la skill de género (`unity-genre-*`) si aplica y las técnicas necesarias (30 skills):
    - **Fundación**: `unity-game-director`, `unity-project-architecture`, `unity-editor-automation`
+   - **Géneros y Subgéneros**: `unity-genre-action-platformer`, `unity-genre-shooters-and-arcade`, `unity-genre-rpg-strategy-cards`, `unity-genre-horror-stealth-narrative`, `unity-genre-survival-sim-sandbox`, `unity-genre-racing-puzzle-rhythm-sports`
    - **Gameplay y Animación**: `unity-input-and-camera`, `unity-player-controller`, `unity-combat-and-gameplay`, `unity-ai-and-enemies`, `unity-animation-and-rigging`
    - **Pipeline 3D**: `unity-ai-3d-assets` (Tripo/Meshy/Poly Haven), `unity-blender-modeling-prep` (`bpy`, decimate, LODs), `unity-mpfb2-characters` (humanos MPFB 2), `unity-3d-import-pipeline` (FBX/GLB, `AssetPostprocessor`)
    - **Sistemas y Red**: `unity-ui-and-hud`, `unity-inventory-and-save`, `unity-dialogue-and-quests`, `unity-multiplayer-netcode`, `unity-localization-and-accessibility`
@@ -15,5 +16,5 @@ Usa las habilidades instaladas en `.roo/skills/<nombre>/SKILL.md` (o `.agents/sk
 ## Reglas permanentes
 - Nunca edites `.unity` ni `.prefab` YAML manualmente: usa scripts de Editor bajo `Assets/_Project/Scripts/Editor/`.
 - En Blender MCP guarda `.blend` antes de correr `bpy`; en MPFB 2 usa rig/material `GameEngine` y Export Copy.
-- Unity 6 por defecto: `linearVelocity`, `FindFirstObjectByType<T>()`, `Awaitable`, `Unity.Cinemachine`, NGO 2.x `[Rpc(SendTo.*)]`.
+- Unity 6 por defecto: `linearVelocity`, `FindFirstObjectByType<T>()`, `Awaitable`, `Unity.Cinemachine`, NGO 2.x `[Rpc(SendTo.*)]`, `AudioSettings.dspTime`.
 - Mantén cero allocaciones en `Update`/`FixedUpdate` y usa `[SerializeField] private` + `namespace`.

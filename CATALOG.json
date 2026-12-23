@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "standard": "agentskills.io",
   "unity_target": "Unity 6 (6000.x) with Unity 2022.3 LTS compatibility notes",
   "categories": [
@@ -7,6 +7,11 @@
       "id": "foundation",
       "label": "Arquitectura y Fundación",
       "description": "Orquestación de vertical slices, estructura modular C#/.asmdef y automatización del Editor."
+    },
+    {
+      "id": "genres",
+      "label": "Géneros y Subgéneros de Juegos",
+      "description": "Arquitectura, mecánicas y feel específicos para 45+ géneros y subgéneros (acción, shooters, RPG, terror, survival, carreras, ritmo y más)."
     },
     {
       "id": "gameplay",
@@ -394,6 +399,96 @@
         "Añade un workflow de GitHub Actions para correr tests y compilar el juego."
       ],
       "tags": ["build", "cli", "il2cpp", "git-lfs", "github-actions", "release"]
+    },
+    {
+      "name": "unity-genre-action-platformer",
+      "title": "Genre: Action & Platformer",
+      "category": "genres",
+      "summary": "Platformer 2D/2.5D/3D, Metroidvania (ability gates), Soulslike (stamina/parry/lock-on), Hack & Slash, Beat 'em Up y Fighting.",
+      "path": "skills/unity-genre-action-platformer/SKILL.md",
+      "references": [
+        "skills/unity-genre-action-platformer/references/action-platformer-subgenres.md"
+      ],
+      "sample_prompts": [
+        "Crea un Metroidvania 2D con salas conectadas y puertas por habilidad.",
+        "Haz un prototipo Soulslike 3D con stamina, dodge roll i-frames y lock-on."
+      ],
+      "tags": ["platformer", "metroidvania", "soulslike", "hack-and-slash", "beat-em-up", "fighting"]
+    },
+    {
+      "name": "unity-genre-shooters-and-arcade",
+      "title": "Genre: Shooters & Arcade",
+      "category": "genres",
+      "summary": "FPS (arena/táctico/looter/extraction), TPS, Twin-Stick, Bullet Hell/Shmup, Roguelike/Survivors-like y Endless Runner.",
+      "path": "skills/unity-genre-shooters-and-arcade/SKILL.md",
+      "references": [
+        "skills/unity-genre-shooters-and-arcade/references/shooters-arcade-subgenres.md"
+      ],
+      "sample_prompts": [
+        "Crea un Survivors-like 2D con auto-ataque y 1 de 3 mejoras al subir de nivel.",
+        "Haz un Arena FPS con hitscan, recarga y armas en ScriptableObject."
+      ],
+      "tags": ["fps", "tps", "bullet-hell", "roguelike", "survivors", "endless-runner", "arcade"]
+    },
+    {
+      "name": "unity-genre-rpg-strategy-cards",
+      "title": "Genre: RPG, Strategy & Cards",
+      "category": "genres",
+      "summary": "JRPG por turnos/ATB, Tactical RPG/SRPG (grilla/AP), RTS (selección marquee), Tower Defense, Auto-Battler y Deckbuilder.",
+      "path": "skills/unity-genre-rpg-strategy-cards/SKILL.md",
+      "references": [
+        "skills/unity-genre-rpg-strategy-cards/references/rpg-strategy-card-subgenres.md"
+      ],
+      "sample_prompts": [
+        "Crea un Deckbuilder roguelike estilo Slay the Spire con mazo, mano y energía.",
+        "Implementa un combate JRPG por turnos ordenado por velocidad."
+      ],
+      "tags": ["rpg", "jrpg", "srpg", "rts", "tower-defense", "auto-battler", "deckbuilder"]
+    },
+    {
+      "name": "unity-genre-horror-stealth-narrative",
+      "title": "Genre: Horror, Stealth & Narrative",
+      "category": "genres",
+      "summary": "Survival/FPS Horror (linterna/batería, audio 3D), Stealth (ruido/sospecha gradual), Escape Room, Walking Sim y Visual Novel.",
+      "path": "skills/unity-genre-horror-stealth-narrative/SKILL.md",
+      "references": [
+        "skills/unity-genre-horror-stealth-narrative/references/horror-stealth-narrative-subgenres.md"
+      ],
+      "sample_prompts": [
+        "Crea un juego de terror FPS con linterna, batería y audio 3D ambiental.",
+        "Implementa sigilo con ruido, medidor de sospecha y estados Unaware/Alert."
+      ],
+      "tags": ["horror", "survival-horror", "stealth", "escape-room", "adventure", "visual-novel"]
+    },
+    {
+      "name": "unity-genre-survival-sim-sandbox",
+      "title": "Genre: Survival, Sim & Sandbox",
+      "category": "genres",
+      "summary": "Survival & Crafting atómico, Base/City Builder (ghost preview), Farming/Cozy Sim (estaciones/cultivos), Tycoon/Idle y Open World.",
+      "path": "skills/unity-genre-survival-sim-sandbox/SKILL.md",
+      "references": [
+        "skills/unity-genre-survival-sim-sandbox/references/survival-sim-sandbox-subgenres.md"
+      ],
+      "sample_prompts": [
+        "Crea un juego de supervivencia con hambre, sed, recolección y crafteo.",
+        "Haz un Farming Sim con reloj día/noche, estaciones y cultivos regables."
+      ],
+      "tags": ["survival", "crafting", "city-builder", "farming-sim", "tycoon", "idle", "sandbox"]
+    },
+    {
+      "name": "unity-genre-racing-puzzle-rhythm-sports",
+      "title": "Genre: Racing, Puzzle, Rhythm & Sports",
+      "category": "genres",
+      "summary": "Racing arcade/drift y checkpoints anti-atajos, Puzzle con Undo/Redo, Rhythm con AudioSettings.dspTime, Sports/Party y Space 6-DOF.",
+      "path": "skills/unity-genre-racing-puzzle-rhythm-sports/SKILL.md",
+      "references": [
+        "skills/unity-genre-racing-puzzle-rhythm-sports/references/racing-puzzle-rhythm-subgenres.md"
+      ],
+      "sample_prompts": [
+        "Crea un juego de carreras arcade con drift, checkpoints y vueltas.",
+        "Implementa un juego de ritmo exacto con AudioSettings.dspTime."
+      ],
+      "tags": ["racing", "drift", "puzzle", "sokoban", "rhythm", "sports", "party", "flight-sim"]
     }
   ]
 }

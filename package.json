@@ -1,8 +1,8 @@
 {
   "name": "unity-agent-skills",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
-  "description": "Repositorio universal de 24 habilidades de Unity 6 + Pipeline 3D (Blender MCP, Tripo, Meshy, MPFB 2) para agentes de IA (estándar agentskills.io) instalable con npx",
+  "description": "Repositorio universal de 30 habilidades de Unity 6 (45+ géneros/subgéneros + Pipeline 3D Blender MCP/Tripo/Meshy/MPFB 2) para agentes de IA (agentskills.io) instalable con npx",
   "license": "MIT",
   "bin": {
     "unity-agent-skills": "./bin/cli.mjs"
@@ -13,6 +13,7 @@
     "adapters/",
     "mcp-templates/",
     "CATALOG.json",
+    "GENRES.md",
     "PROMPTS.md",
     "README.md",
     "LICENSE"

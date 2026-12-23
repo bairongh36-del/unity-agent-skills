@@ -1,19 +1,25 @@
-# AGENTS.md — Guía Universal de Unity + Pipeline 3D para Agentes de IA
+# AGENTS.md — Guía Universal de Unity + Géneros + Pipeline 3D para Agentes de IA
 
-Este proyecto usa el paquete **`unity-agent-skills` v2.0.0** (estándar `agentskills.io`) para desarrollar videojuegos en **Unity 6 (`6000.x`)** con compatibilidad para **Unity 2022.3 LTS**, incluyendo generación 3D con **Tripo/Meshy**, **Blender MCP** y humanos realistas con **MPFB 2**.
+Este proyecto usa el paquete **`unity-agent-skills` v2.1.0** (estándar `agentskills.io`) para desarrollar videojuegos en **Unity 6 (`6000.x`)** con compatibilidad para **Unity 2022.3 LTS**, cubriendo **45+ géneros/subgéneros**, **Tripo/Meshy**, **Blender MCP** y humanos realistas con **MPFB 2**.
 
 ## Paso 0 (siempre)
 
 Antes de generar código o arquitectura:
 1. Lee `ProjectSettings/ProjectVersion.txt` para detectar la versión exacta de Unity (`6000.x` vs `2022.3`).
 2. Lee `Packages/manifest.json` para verificar paquetes instalados (`URP`/`HDRP`, `inputsystem`, `cinemachine`, `gltfast`, `ai.navigation`, `animation.rigging`, `probuilder`, `netcode.gameobjects`, `localization`, `test-framework`).
-3. Activa la skill correspondiente en `.agents/skills/` (o la ruta de skills de tu agente) **antes** de escribir código.
+3. Si el usuario pide un género o subgénero concreto, activa **primero** su skill `unity-genre-*` (y `unity-game-director` si pide el juego completo) antes de escribir código.
 
-## Mapa de enrutamiento rápido (24 skills)
+## Mapa de enrutamiento rápido (30 skills)
 
 | Si el usuario pide... | Activa esta skill |
 | --- | --- |
 | "Crea un juego completo / prototipo / vertical slice de..." | `unity-game-director` |
+| Platformer 2D/3D, Metroidvania, Soulslike, Hack & Slash, Beat 'em Up, Fighting | `unity-genre-action-platformer` |
+| FPS, TPS, Twin-Stick, Bullet Hell/Shmup, Roguelike/Survivors-like, Endless Runner | `unity-genre-shooters-and-arcade` |
+| JRPG/turnos, Tactical RPG/SRPG, RTS, Tower Defense, Auto-Battler, Deckbuilder | `unity-genre-rpg-strategy-cards` |
+| Survival Horror, FPS Horror, Stealth, Escape Room, Walking Sim, Visual Novel | `unity-genre-horror-stealth-narrative` |
+| Survival & Crafting, Base/City Builder, Farming/Cozy Sim, Tycoon/Idle, Open World | `unity-genre-survival-sim-sandbox` |
+| Racing/Drift, Puzzle (Sokoban/Match-3), Rhythm (`dspTime`), Sports/Party, Flight 6-DOF | `unity-genre-racing-puzzle-rhythm-sports` |
 | Arquitectura, carpetas `Assets/_Project/`, `.asmdef`, eventos SO, `Awaitable` | `unity-project-architecture` |
 | Crear escenas, prefabs, layers/tags, ScriptableObjects desde el Editor | `unity-editor-automation` |
 | Controles, New Input System, cámara 2D/3D, Cinemachine, screen shake | `unity-input-and-camera` |
@@ -43,6 +49,6 @@ Antes de generar código o arquitectura:
 - **NUNCA edites archivos `.unity`, `.prefab` o `.asset` YAML a mano**: genera un script de Editor en `Assets/_Project/Scripts/Editor/` con `[MenuItem("Tools/GameSetup/...")]`.
 - **Pipeline 3D seguro**: guarda siempre copia `.blend` antes de ejecutar scripts `bpy` vía Blender MCP; nunca exportes humanos de **MPFB 2** con el material procedural de Cycles (usa **`GameEngine`**) ni con rig `Default` (usa **`GameEngine` rig** o **`Mixamo` Unity rig**).
 - **New Input System por defecto**: usa `UnityEngine.InputSystem` (`InputReaderSO`), no `Input.GetKey`.
-- **APIs de Unity 6 vs 2022.3 LTS**: `linearVelocity` (no `.velocity`), `FindFirstObjectByType<T>()`, `Awaitable` + `destroyCancellationToken`, `Unity.Cinemachine`, **NGO 2.x** `[Rpc(SendTo.*)]`.
+- **APIs de Unity 6 vs 2022.3 LTS**: `linearVelocity` (no `.velocity`), `FindFirstObjectByType<T>()`, `Awaitable` + `destroyCancellationToken`, `Unity.Cinemachine`, **NGO 2.x** `[Rpc(SendTo.*)]` y `AudioSettings.dspTime` para ritmo.
 - **Rendimiento desde el día 1**: cero LINQ, boxing, `GetComponent` repetido ni concatenaciones de strings dentro de `Update`/`FixedUpdate`. Usa `NonAlloc`, `Animator.StringToHash`, `Shader.PropertyToID` y `ObjectPool<T>`.
 - **Código modular**: coloca todo el código propio en `Assets/_Project/` con `namespace` claro, `[SerializeField] private` y Assembly Definitions (`.asmdef`).

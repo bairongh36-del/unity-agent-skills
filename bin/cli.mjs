@@ -67,9 +67,9 @@ const KNOWN_UNITY_PACKAGES = [
 function readVersion() {
   try {
     const pkg = JSON.parse(fs.readFileSync(PKG_PATH, "utf8"));
-    return pkg.version || "2.0.0";
+    return pkg.version || "2.1.0";
   } catch {
-    return "2.0.0";
+    return "2.1.0";
   }
 }
 
@@ -92,7 +92,7 @@ function getAvailableSkills() {
 }
 
 function printHelp() {
-  console.log(`unity-agent-skills v${readVersion()} — Instalador universal de habilidades Unity 6 + Pipeline 3D
+  console.log(`unity-agent-skills v${readVersion()} — Instalador universal de habilidades Unity 6 + Géneros + Pipeline 3D
 
 Uso:
   unity-agent-skills [install] [opciones]
@@ -104,8 +104,8 @@ Opciones de instalación:
   -t, --target <ruta>       Directorio raíz del proyecto Unity (default: .)
   -a, --agent <lista>       all (default) o lista separada por comas:
                             ${ALL_AGENTS.join(", ")}
-  -c, --category <lista>    Filtra por categoría(s): foundation, gameplay, 3d-pipeline,
-                            systems, visuals-audio, quality-release
+  -c, --category <lista>    Filtra por categoría(s): foundation, genres, gameplay,
+                            3d-pipeline, systems, visuals-audio, quality-release
   -s, --skills <lista>      all (default) o nombres de skills separados por comas
       --with-mcp-templates  Copia mcp-templates/ a <target>/.agents/mcp-templates/
   -g, --global              Instala en rutas globales de usuario (~)
@@ -126,9 +126,10 @@ Opciones de export (Prompt Pack para agentes web):
 
 Ejemplos:
   npx --allow-git=all github:bairongh36-del/unity-agent-skills --target ./MiJuego --agent all --with-mcp-templates
+  npx --allow-git=all github:bairongh36-del/unity-agent-skills --category genres --agent claude,universal
   npx --allow-git=all github:bairongh36-del/unity-agent-skills --category 3d-pipeline --agent claude,universal
   npx --allow-git=all github:bairongh36-del/unity-agent-skills doctor --target ./MiJuego
-  npx --allow-git=all github:bairongh36-del/unity-agent-skills export --category 3d-pipeline --include-references --output 3d-pack.md`);
+  npx --allow-git=all github:bairongh36-del/unity-agent-skills export --category genres --include-references --output genres-pack.md`);
 }
 
 function fail(message) {
