@@ -6,49 +6,58 @@ Basado en el estándar abierto [`agentskills.io`](https://agentskills.io/specifi
 
 ---
 
-## Inicio rápido en 30 segundos
+## Inicio rápido en 30 segundos (con `npx`)
 
-### Opción A — `npx skills` (recomendado si usas Node.js)
+> Este repositorio es **privado**: `npx` reutiliza automáticamente tus credenciales de Git (`gh auth login`, Git Credential Manager o llave SSH).
 
-Una vez publicado en GitHub, cualquiera puede instalar el paquete en un comando:
-
-```bash
-npx skills add <tu-usuario>/unity-agent-skills
-```
-
-### Opción B — Instalador universal (sin dependencias)
-
-**Linux / macOS / WSL / Git Bash:**
+### Opción A — Instalador completo con `npx` (skills + reglas de todos los agentes)
 
 ```bash
-./scripts/install.sh --target /ruta/a/tu-proyecto-unity --agent all
+# Desde la raíz de tu proyecto Unity (instala las 14 skills + AGENTS.md/CLAUDE.md/reglas)
+npx git+https://github.com/bairongh36-del/unity-agent-skills.git
+
+# Especificando ruta de proyecto y agentes concretos
+npx git+https://github.com/bairongh36-del/unity-agent-skills.git --target /ruta/a/tu-proyecto-unity --agent all
+npx git+https://github.com/bairongh36-del/unity-agent-skills.git --agent claude,cursor --skills unity-game-director,unity-player-controller
+
+# Con SSH (recomendado si usas llaves SSH en repositorios privados)
+npx git+ssh://git@github.com/bairongh36-del/unity-agent-skills.git --target /ruta/a/tu-proyecto-unity --agent all
+
+# Instalación global de usuario
+npx git+https://github.com/bairongh36-del/unity-agent-skills.git --global --agent universal,claude,codex
+
+# Ver la lista de skills
+npx git+https://github.com/bairongh36-del/unity-agent-skills.git list
 ```
 
-**Windows (PowerShell):**
-
-```powershell
-.\scripts\install.ps1 -Target "C:\Ruta\A\TuProyectoUnity" -Agent all
-```
-
-También puedes instalar solo los agentes o skills que uses:
+### Opción B — `npx skills` (`skills.sh`, estándar abierto)
 
 ```bash
-# Solo Claude Code y Cursor
-./scripts/install.sh --target /ruta/a/tu-proyecto --agent claude,cursor
+# HTTPS (usa Git credentials o gh auth login)
+npx skills add bairongh36-del/unity-agent-skills --all
 
-# Instalación global de usuario (todos tus proyectos Unity)
-./scripts/install.sh --global --agent universal,claude,codex
-
-# Solo un subconjunto de skills
-./scripts/install.sh --target . --skills unity-game-director,unity-player-controller
+# SSH
+npx skills add git@github.com:bairongh36-del/unity-agent-skills.git --all
 ```
 
 ### Opción C — Agentes web (ChatGPT, Claude.ai, Gemini Web)
 
-Exporta un único archivo Markdown listo para pegar o subir como archivo de contexto:
+Exporta un único archivo Markdown listo para pegar o subir como archivo de contexto (sin necesidad de Python):
 
 ```bash
-python3 scripts/export_prompt_pack.py --all --include-references --output prompt-pack.md
+npx git+https://github.com/bairongh36-del/unity-agent-skills.git export --all --include-references --output prompt-pack.md
+```
+
+### Opción D — Instaladores locales (offline)
+
+Si ya clonaste el repositorio:
+
+```bash
+# Linux / macOS / WSL / Git Bash
+./scripts/install.sh --target /ruta/a/tu-proyecto-unity --agent all
+
+# Windows (PowerShell)
+.\scripts\install.ps1 -Target "C:\Ruta\A\TuProyectoUnity" -Agent all
 ```
 
 ---
@@ -146,13 +155,15 @@ Mira el recetario completo en [`PROMPTS.md`](PROMPTS.md). Un ejemplo real:
 
 ```text
 unity-agent-skills/
+├── package.json               # Manifiesto npm/npx (cero dependencias)
+├── bin/cli.mjs                # CLI universal (install, list, export) para npx
 ├── .agents/skills.json        # Descubrimiento nativo en Antigravity
 ├── adapters/                  # Reglas para AGENTS.md, CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf, Cline
 ├── scripts/
-│   ├── install.sh             # Instalador universal (Linux / macOS / WSL)
-│   ├── install.ps1            # Instalador universal (Windows PowerShell)
-│   ├── validate_skills.py     # Validador automático agentskills.io + catálogo
-│   └── export_prompt_pack.py  # Exportador Markdown para chats web
+│   ├── install.sh             # Instalador offline (Linux / macOS / WSL)
+│   ├── install.ps1            # Instalador offline (Windows PowerShell)
+│   ├── validate_skills.py     # Validador automático agentskills.io + catálogo + package.json
+│   └── export_prompt_pack.py  # Exportador Markdown con Python
 ├── skills/                    # 14 habilidades (SKILL.md + references/*.md)
 ├── CATALOG.json               # Índice legible por máquina
 ├── PROMPTS.md                 # Recetario de prompts cortos listos para copiar

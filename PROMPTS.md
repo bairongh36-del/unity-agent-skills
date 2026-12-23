@@ -79,8 +79,10 @@ No necesitas escribir párrafos largos. Con las skills instaladas, una sola fras
 
 ## Consejo para agentes web (ChatGPT / Claude.ai / Gemini Web)
 
-1. Genera tu pack:
+1. Genera tu pack (con `npx` o con Python):
    ```bash
+   npx git+https://github.com/bairongh36-del/unity-agent-skills.git export --all --include-references --output prompt-pack.md
+   # o localmente con Python:
    python3 scripts/export_prompt_pack.py --all --include-references --output prompt-pack.md
    ```
 2. Súbelo al chat o a *Project Knowledge*.

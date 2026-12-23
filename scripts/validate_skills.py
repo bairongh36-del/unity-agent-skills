@@ -296,6 +296,41 @@ def validate_configs_and_adapters() -> List[str]:
     return errors
 
 
+def validate_package_json() -> List[str]:
+    errors: List[str] = []
+    pkg_path = REPO_ROOT / "package.json"
+    if not pkg_path.is_file():
+        return ["Missing package.json (required for npx installation)"]
+
+    try:
+        pkg = json.loads(pkg_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"package.json invalid JSON: {exc}"]
+
+    bins = pkg.get("bin")
+    if not isinstance(bins, dict) or "unity-agent-skills" not in bins:
+        errors.append("package.json must define bin['unity-agent-skills']")
+    else:
+        cli_rel = bins["unity-agent-skills"]
+        cli_path = (REPO_ROOT / cli_rel).resolve()
+        if not cli_path.is_file():
+            errors.append(f"package.json bin target not found: {cli_rel}")
+        else:
+            first_line = cli_path.read_text(encoding="utf-8").splitlines()[0] if cli_path.stat().st_size > 0 else ""
+            if first_line.strip() != "#!/usr/bin/env node":
+                errors.append(f"{cli_rel} must start with '#!/usr/bin/env node' (got {first_line!r})")
+
+    files = pkg.get("files")
+    if not isinstance(files, list) or not files:
+        errors.append("package.json must define a non-empty 'files' array")
+    else:
+        for entry in files:
+            if not isinstance(entry, str) or not (REPO_ROOT / entry).exists():
+                errors.append(f"package.json 'files' entry not found: {entry}")
+
+    return errors
+
+
 def main() -> int:
     if not SKILLS_DIR.is_dir():
         print("ERROR: skills/ directory not found.", file=sys.stderr)
@@ -321,6 +356,7 @@ def main() -> int:
     actual_names = [d.name for d in skill_dirs]
     all_errors.extend(validate_catalog(actual_names))
     all_errors.extend(validate_configs_and_adapters())
+    all_errors.extend(validate_package_json())
 
     if all_warnings:
         print("\nWarnings:")
@@ -335,7 +371,7 @@ def main() -> int:
 
     print(
         f"\nPASS: {len(skill_dirs)} skills validated, CATALOG.json synced, "
-        f"{len(EXPECTED_ADAPTERS)} adapters verified, 0 errors."
+        f"{len(EXPECTED_ADAPTERS)} adapters & package.json verified, 0 errors."
     )
     return 0
 

@@ -17,7 +17,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Validate skills, catalog, links, and adapters
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate skills, catalog, links, adapters, and package.json
         run: python3 scripts/validate_skills.py
 
       - name: Check Python syntax
@@ -25,3 +30,8 @@ jobs:
 
       - name: Check Bash installer syntax
         run: bash -n scripts/install.sh
+
+      - name: Check Node.js npx CLI
+        run: |
+          node --check bin/cli.mjs
+          node bin/cli.mjs --list

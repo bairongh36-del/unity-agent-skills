@@ -7,8 +7,9 @@ Este repositorio contiene **habilidades reutilizables de desarrollo de videojueg
 - `skills/<skill-name>/SKILL.md` — Habilidad principal (frontmatter YAML + flujo paso a paso, máximo 500 líneas).
 - `skills/<skill-name>/references/*.md` — Plantillas C#, HLSL, UXML/USS, JSON y checklists bajo demanda.
 - `adapters/` — Archivos de reglas/enrutamiento listos para instalarse en proyectos Unity (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, Copilot, Cursor, Windsurf, Cline/Roo).
-- `scripts/install.sh` y `scripts/install.ps1` — Instaladores multi-agente (Linux/macOS/Windows).
-- `scripts/validate_skills.py` — Validador automático del estándar `agentskills.io`, enlaces, `CATALOG.json` y adaptadores.
+- `package.json` y `bin/cli.mjs` — CLI Node.js sin dependencias para instalar/exportar directamente con `npx`.
+- `scripts/install.sh` y `scripts/install.ps1` — Instaladores multi-agente offline (Linux/macOS/Windows).
+- `scripts/validate_skills.py` — Validador automático del estándar `agentskills.io`, enlaces, `CATALOG.json`, adaptadores y `package.json`.
 - `scripts/export_prompt_pack.py` — Exportador a un único Markdown para agentes web sin acceso local a archivos.
 - `CATALOG.json` — Índice estructurado de categorías y las 14 habilidades.
 - `PROMPTS.md` — Recetario de prompts cortos listos para copiar y pegar.
@@ -35,5 +36,6 @@ Ejecuta siempre antes de terminar cambios en este repositorio:
 
 ```bash
 python3 scripts/validate_skills.py
+node --check bin/cli.mjs
 bash -n scripts/install.sh
 ```
