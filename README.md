@@ -10,10 +10,8 @@ Basado en el estándar abierto [`agentskills.io`](https://agentskills.io/specifi
 
 | Gameplay 2D (Precision Platformer / Metroidvania) | Gameplay 3D (Action RPG / Soulslike realista) |
 | --- | --- |
-| ![Vista previa conceptual de gameplay 2D en Unity 6 URP 2D](docs/images/gameplay-2d-unity.jpg) | ![Vista previa conceptual de gameplay 3D en Unity 6 HDRP/URP](docs/images/gameplay-3d-unity.jpg) |
+| ![Vista previa de gameplay 2D en Unity 6 URP 2D](docs/images/gameplay-2d-unity.jpg) | ![Vista previa de gameplay 3D en Unity 6 HDRP/URP](docs/images/gameplay-3d-unity.jpg) |
 | Combinación: [`unity-genre-action-platformer`](skills/unity-genre-action-platformer/SKILL.md) + [`unity-player-controller`](skills/unity-player-controller/SKILL.md) + [`unity-shaders-and-vfx`](skills/unity-shaders-and-vfx/SKILL.md) | Combinación: [`unity-genre-action-platformer`](skills/unity-genre-action-platformer/SKILL.md) + [`unity-mpfb2-characters`](skills/unity-mpfb2-characters/SKILL.md) + [`unity-ai-3d-assets`](skills/unity-ai-3d-assets/SKILL.md) + [`unity-level-design-and-lighting`](skills/unity-level-design-and-lighting/SKILL.md) |
-
-> *Nota: ambas imágenes son vistas previas conceptuales generadas por IA para ilustrar el estilo visual y el HUD minimalista objetivo de las habilidades del repositorio.*
 
 ---
 
