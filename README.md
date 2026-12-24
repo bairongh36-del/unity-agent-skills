@@ -6,6 +6,17 @@ Basado en el estándar abierto [`agentskills.io`](https://agentskills.io/specifi
 
 ---
 
+## Vista previa — Gameplay 2D y 3D en Unity 6
+
+| Gameplay 2D (Precision Platformer / Metroidvania) | Gameplay 3D (Action RPG / Soulslike realista) |
+| --- | --- |
+| ![Vista previa conceptual de gameplay 2D en Unity 6 URP 2D](docs/images/gameplay-2d-unity.jpg) | ![Vista previa conceptual de gameplay 3D en Unity 6 HDRP/URP](docs/images/gameplay-3d-unity.jpg) |
+| Combinación: [`unity-genre-action-platformer`](skills/unity-genre-action-platformer/SKILL.md) + [`unity-player-controller`](skills/unity-player-controller/SKILL.md) + [`unity-shaders-and-vfx`](skills/unity-shaders-and-vfx/SKILL.md) | Combinación: [`unity-genre-action-platformer`](skills/unity-genre-action-platformer/SKILL.md) + [`unity-mpfb2-characters`](skills/unity-mpfb2-characters/SKILL.md) + [`unity-ai-3d-assets`](skills/unity-ai-3d-assets/SKILL.md) + [`unity-level-design-and-lighting`](skills/unity-level-design-and-lighting/SKILL.md) |
+
+> *Nota: ambas imágenes son vistas previas conceptuales generadas por IA para ilustrar el estilo visual y el HUD minimalista objetivo de las habilidades del repositorio.*
+
+---
+
 ## Inicio rápido en 30 segundos (con `npx`)
 
 > Este repositorio es **privado**: `npx` reutiliza automáticamente tus credenciales de Git (`gh auth login`, Git Credential Manager o llave SSH). En **npm 12+** se requiere `--allow-git=all` para paquetes Git (en npm ≤ 11 puedes omitir esa bandera).
@@ -182,6 +193,7 @@ unity-agent-skills/
 ├── bin/cli.mjs                # CLI universal (install, list, doctor, export)
 ├── .agents/skills.json        # Descubrimiento nativo en Antigravity
 ├── adapters/                  # Reglas para AGENTS.md, CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf, Cline
+├── docs/images/               # Vistas previas de gameplay 2D y 3D para el README
 ├── mcp-templates/             # Configuraciones listas para Blender MCP, Tripo, Meshy y Unity MCP
 ├── scripts/
 │   ├── install.sh             # Instalador offline (Linux / macOS / WSL)
