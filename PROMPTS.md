@@ -74,13 +74,4 @@ No necesitas escribir párrafos largos. Con las **30 skills** instaladas (ver ma
 
 ## Consejo para agentes web (ChatGPT / Claude.ai / Gemini Web)
 
-```bash
-# Todo el repositorio (30 skills)
-npx --allow-git=all github:bairongh36-del/unity-agent-skills export --all --include-references --output prompt-pack.md
-
-# Solo géneros y subgéneros
-npx --allow-git=all github:bairongh36-del/unity-agent-skills export --category genres --include-references --output genres-pack.md
-
-# Solo el pipeline 3D (Tripo/Meshy + Blender + MPFB 2 + Import)
-npx --allow-git=all github:bairongh36-del/unity-agent-skills export --category 3d-pipeline --include-references --output 3d-pack.md
-```
+Como el repositorio es público, puedes compartir directamente el enlace del archivo `skills/<nombre>/SKILL.md` que necesites o copiar su contenido al inicio de tu conversación.

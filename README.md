@@ -15,69 +15,17 @@ Basado en el estándar abierto [`agentskills.io`](https://agentskills.io/specifi
 
 ---
 
-## Inicio rápido en 30 segundos (con `npx`)
+## Instalación
 
-> Este repositorio es **privado**: `npx` reutiliza automáticamente tus credenciales de Git (`gh auth login`, Git Credential Manager o llave SSH). En **npm 12+** se requiere `--allow-git=all` para paquetes Git (en npm ≤ 11 puedes omitir esa bandera).
-
-### Opción A — Instalador completo con `npx` (skills + reglas + plantillas MCP)
+Ejecuta este único comando en la raíz de tu proyecto Unity:
 
 ```bash
-# Desde la raíz de tu proyecto Unity (30 skills + AGENTS.md/CLAUDE.md/reglas)
-npx --allow-git=all github:bairongh36-del/unity-agent-skills
-
-# Instalación completa + plantillas MCP (Blender MCP, Tripo, Meshy, Unity MCP)
-npx --allow-git=all github:bairongh36-del/unity-agent-skills --target /ruta/a/tu-proyecto-unity --agent all --with-mcp-templates
-
-# Solo los packs de Géneros y Subgéneros (45+ subgéneros)
-npx --allow-git=all github:bairongh36-del/unity-agent-skills --category genres --agent claude,universal
-
-# Solo el Pipeline 3D (Tripo/Meshy + Blender + MPFB 2 + Import FBX/GLB)
-npx --allow-git=all github:bairongh36-del/unity-agent-skills --category 3d-pipeline --agent claude,universal
-
-# Diagnosticar tu proyecto Unity y herramientas 3D (blender, uvx, node, git)
-npx --allow-git=all github:bairongh36-del/unity-agent-skills doctor --target /ruta/a/tu-proyecto-unity
-
-# Listar las 30 skills por categoría
-npx --allow-git=all github:bairongh36-del/unity-agent-skills list
-
-# Con llave SSH (recomendado si usas SSH para repositorios privados)
-npx --allow-git=all git+ssh://git@github.com/bairongh36-del/unity-agent-skills.git --target /ruta/a/tu-proyecto-unity --agent all
+npx skills add bairongh36-del/unity-agent-skills
 ```
 
-### Opción B — `npx skills` (`skills.sh`, estándar abierto)
+Detecta automáticamente los agentes de IA instalados (Claude Code, Cursor, Antigravity, Codex, Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo Code, OpenCode, etc.) y te permite instalar las **30 habilidades** en tu proyecto o de forma global.
 
-```bash
-# HTTPS (usa Git credentials o gh auth login)
-npx skills add bairongh36-del/unity-agent-skills --all
-
-# SSH
-npx skills add git@github.com:bairongh36-del/unity-agent-skills.git --all
-```
-
-### Opción C — Agentes web (ChatGPT, Claude.ai, Gemini Web)
-
-Exporta un único archivo Markdown listo para pegar o subir como archivo de contexto (sin necesidad de Python):
-
-```bash
-# Solo géneros y subgéneros
-npx --allow-git=all github:bairongh36-del/unity-agent-skills export --category genres --include-references --output genres-pack.md
-
-# Solo el bloque 3D
-npx --allow-git=all github:bairongh36-del/unity-agent-skills export --category 3d-pipeline --include-references --output 3d-pack.md
-
-# Todo el repositorio (30 skills)
-npx --allow-git=all github:bairongh36-del/unity-agent-skills export --all --include-references --output prompt-pack.md
-```
-
-### Opción D — Instaladores locales (offline)
-
-```bash
-# Linux / macOS / WSL / Git Bash
-./scripts/install.sh --target /ruta/a/tu-proyecto-unity --agent all --with-mcp-templates
-
-# Windows (PowerShell)
-.\scripts\install.ps1 -Target "C:\Ruta\A\TuProyectoUnity" -Agent all -WithMcpTemplates
-```
+> **Tip**: añade `-y` al final para instalar las 30 habilidades directamente sin confirmaciones interactivas.
 
 ---
 
@@ -98,19 +46,18 @@ flowchart LR
 
 ## Compatibilidad universal de agentes
 
-| Agente / IDE | Ruta de skills instalada | Archivo de reglas instalado | Flag `--agent` |
-| --- | --- | --- | --- |
-| **Estándar universal / Antigravity / OpenCode** | `.agents/skills/` | `AGENTS.md` | `universal` / `antigravity` / `opencode` |
-| **Claude Code** | `.claude/skills/` | `CLAUDE.md` | `claude` |
-| **Cursor** | `.cursor/skills/` | `.cursor/rules/unity-skills.mdc` | `cursor` |
-| **OpenAI Codex CLI** | `.codex/skills/` | `AGENTS.md` | `codex` |
-| **Gemini CLI** | `.gemini/skills/` | `GEMINI.md` | `gemini` |
-| **GitHub Copilot / VS Code** | `.github/skills/` | `.github/copilot-instructions.md` | `copilot` |
-| **Windsurf** | `.windsurf/skills/` | `.windsurf/rules/unity-skills.md` | `windsurf` |
-| **Cline / Roo Code** | `.roo/skills/` | `.clinerules/unity-skills.md` | `cline` / `roo` |
-| **ChatGPT / Claude.ai / Gemini Web** | Prompt Pack Markdown | Incluido en cabecera | `export` |
+Compatible con cualquier agente que siga el estándar abierto [`agentskills.io`](https://agentskills.io/specification):
 
-> **Protección no destructiva**: los instaladores **nunca** sobrescriben `AGENTS.md`, reglas ni plantillas MCP modificadas sin pasar `--force` (y cuando usas `--force`, guardan un respaldo `*.bak`).
+| Agente / IDE | Ruta de skills | Reglas opcionales (`adapters/`) |
+| --- | --- | --- |
+| **Estándar universal / Antigravity / OpenCode** | `.agents/skills/` | [`AGENTS.md`](adapters/AGENTS.md) |
+| **Claude Code** | `.claude/skills/` | [`CLAUDE.md`](adapters/CLAUDE.md) |
+| **Cursor** | `.cursor/skills/` | [`cursor-unity.mdc`](adapters/cursor-unity.mdc) |
+| **OpenAI Codex CLI** | `.codex/skills/` | [`AGENTS.md`](adapters/AGENTS.md) |
+| **Gemini CLI** | `.gemini/skills/` | [`GEMINI.md`](adapters/GEMINI.md) |
+| **GitHub Copilot / VS Code** | `.github/skills/` | [`copilot-instructions.md`](adapters/copilot-instructions.md) |
+| **Windsurf** | `.windsurf/skills/` | [`windsurf-unity.md`](adapters/windsurf-unity.md) |
+| **Cline / Roo Code** | `.roo/skills/` | [`cline-unity.md`](adapters/cline-unity.md) |
 
 ---
 
@@ -212,8 +159,6 @@ unity-agent-skills/
 
 ```bash
 python3 scripts/validate_skills.py
-node --check bin/cli.mjs
-bash -n scripts/install.sh
 ```
 
 Consulta [`CONTRIBUTING.md`](CONTRIBUTING.md) para agregar nuevas habilidades, [`GENRES.md`](GENRES.md) para el mapa de géneros y [`PROMPTS.md`](PROMPTS.md) para recetas completas.

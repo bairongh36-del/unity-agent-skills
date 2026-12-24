@@ -16,10 +16,6 @@ Estas plantillas te permiten conectar tu agente de IA (Antigravity, Claude Code,
 
 - **Python `uv` (`uvx`)**: necesario para ejecutar `uvx blender-mcp` o `uvx tripo-mcp`.
 - **Blender 4.2 LTS o superior**: requerido para la extensión oficial **MPFB 2** (`Edit → Preferences → Get Extensions → MPFB`) y compatibilidad moderna con `blender-mcp`.
-- Verifica tu entorno en un segundo con:
-  ```bash
-  npx --allow-git=all github:bairongh36-del/unity-agent-skills doctor --target /ruta/a/tu-proyecto-unity
-  ```
 
 ## Dónde pegar la configuración MCP
 
