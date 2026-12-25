@@ -74,19 +74,51 @@ namespace Game.Genres.SurvivalSim
     {
         public static bool CanCraft(CraftingRecipeSO recipe, InventoryModel inventory)
         {
-            if (recipe == null || inventory == null || recipe.outputItem == null)
+            if (recipe == null || inventory == null || recipe.outputItem == null || recipe.outputAmount <= 0)
             {
                 return false;
             }
 
+            if (recipe.ingredients == null)
+            {
+                return false;
+            }
+
+            // Agrupa ingredientes duplicados para evitar falsos positivos en recetas repetidas.
+            var requiredTotals = new Dictionary<string, int>();
             foreach (RecipeIngredient ing in recipe.ingredients)
             {
-                if (ing.item == null || inventory.GetCount(ing.item.ItemId) < ing.amount)
+                if (ing.item == null || string.IsNullOrEmpty(ing.item.ItemId) || ing.amount <= 0)
+                {
+                    return false;
+                }
+
+                requiredTotals.TryGetValue(ing.item.ItemId, out int current);
+                requiredTotals[ing.item.ItemId] = current + ing.amount;
+            }
+
+            foreach (KeyValuePair<string, int> pair in requiredTotals)
+            {
+                if (inventory.GetCount(pair.Key) < pair.Value)
                 {
                     return false;
                 }
             }
-            return true;
+
+            // Simula consumo y salida en un clon temporal sin mutar ni disparar eventos en el inventario real.
+            var scratch = new InventoryModel(inventory.Capacity);
+            scratch.RestoreSnapshot(inventory.ExportSnapshot());
+
+            foreach (KeyValuePair<string, int> pair in requiredTotals)
+            {
+                if (!scratch.TryRemove(pair.Key, pair.Value))
+                {
+                    return false;
+                }
+            }
+
+            return scratch.TryAdd(recipe.outputItem.ItemId, recipe.outputItem.MaxStack, recipe.outputAmount, out int remaining)
+                   && remaining == 0;
         }
 
         public static bool TryCraft(CraftingRecipeSO recipe, InventoryModel inventory)
@@ -96,13 +128,30 @@ namespace Game.Genres.SurvivalSim
                 return false;
             }
 
-            // Verificar primero que haya espacio para la salida antes de consumir nada.
+            InventorySlotData[] backup = inventory.ExportSnapshot();
+
             foreach (RecipeIngredient ing in recipe.ingredients)
             {
-                inventory.TryRemove(ing.item.ItemId, ing.amount);
+                if (!inventory.TryRemove(ing.item.ItemId, ing.amount))
+                {
+                    inventory.RestoreSnapshot(backup);
+                    return false;
+                }
             }
 
-            inventory.TryAdd(recipe.outputItem.ItemId, recipe.outputItem.MaxStack, recipe.outputAmount, out _);
+            bool added = inventory.TryAdd(
+                recipe.outputItem.ItemId,
+                recipe.outputItem.MaxStack,
+                recipe.outputAmount,
+                out int remaining
+            );
+
+            if (!added || remaining > 0)
+            {
+                inventory.RestoreSnapshot(backup);
+                return false;
+            }
+
             return true;
         }
     }

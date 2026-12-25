@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   author: unity-agent-skills
-  version: "1.0.0"
+  version: "2.2.1"
   category: "quality-release"
   unity-version: "6000.x (LTS 2022.3 compatible)"
 ---
@@ -29,6 +29,7 @@ Prepara compilaciones **reproducibles, rápidas y seguras** desde el Editor o de
 4. **Build automatizado determinista**: expón métodos estáticos bajo `Assets/_Project/Scripts/Editor/BuildAutomation.cs` que lean solo escenas habilitadas en `EditorBuildSettings.scenes`, verifiquen `BuildReport.summary.result == BuildResult.Succeeded` y terminen con código de salida `0`/`1` en `-batchmode`.
 5. **Versionado coherente**: actualiza `PlayerSettings.bundleVersion` (`major.minor.patch`) y `bundleVersionCode`/`buildNumber` en cada release.
 6. **IL2CPP + Stripping verificado**: al subir *Managed Stripping Level* a `Medium`/`High`, protege DTOs reflejados o JSON con `[Preserve]` o un `Assets/link.xml` y prueba siempre el build real antes de publicar.
+7. **Cambios locales al proyecto, mínimo privilegio y aprobación del usuario**: `.gitignore`, `.gitattributes`, `ProjectSettings` y `.github/workflows/unity-build.yml` son archivos locales del proyecto que **solo** se crean o modifican cuando el usuario lo solicita explícitamente y revisa el diff antes de commitear (nunca modifican servicios del sistema operativo ni runners globales). Usa `permissions: contents: read` en GitHub Actions y valida que `-buildOutput` permanezca dentro del proyecto (sin *path traversal* `..`).
 
 ### Anti-patrones prohibidos
 
@@ -50,7 +51,7 @@ Copia las plantillas de `.gitignore` y `.gitattributes` de [references/build-cic
 Implementa `Assets/_Project/Scripts/Editor/BuildAutomation.cs` con:
 - Menús cómodos bajo `Tools/Build/...` (PC Windows, Android AAB, WebGL).
 - Métodos estáticos invocables por `-executeMethod Game.Editor.BuildAutomation.BuildWindows64` (y `BuildAndroidAab`, `BuildWebGL`).
-- Soporte de flag `-buildOutput <ruta>` y `-devBuild` vía `Environment.GetCommandLineArgs()`.
+- Soporte de flag `-buildOutput <ruta>` (validada dentro de la raíz del proyecto) y `-devBuild` vía `Environment.GetCommandLineArgs()`.
 - Comprobación estricta de `BuildSummary.result` y `EditorApplication.Exit(1)` en fallo cuando corre en batchmode.
 
 ### Paso 3: Revisar checklist por plataforma
@@ -58,7 +59,7 @@ Implementa `Assets/_Project/Scripts/Editor/BuildAutomation.cs` con:
 | Plataforma | Configuración clave antes del release |
 | --- | --- |
 | **Windows / PC (Steam)** | `IL2CPP` (recomendado), arquitectura `x86_64`, sin `Development Build`, icono y resolución/fullscreen configurados |
-| **Android (Google Play)** | Formato **AAB** (`EditorUserBuildSettings.buildAppBundle = true`), `IL2CPP`, `ARM64` obligatorio, `Target API` al día, Keystore fuera de Git |
+| **Android (Google Play)** | Formato **AAB** (`EditorUserBuildSettings.buildAppBundle = true` restaurado en `finally`), `IL2CPP`, `ARM64` obligatorio, `Target API` al día, Keystore fuera de Git |
 | **iOS (App Store)** | `IL2CPP`, `ARM64`, `Camera/Mic Usage Descriptions` solo si se usan, `Signing Team` en Xcode/CI |
 | **WebGL / WebGPU** | Compresión `Brotli` (o `Gzip` si el host no soporta headers `br`), `Managed Stripping Level: Medium/High`, *Data Caching* activado |
 
@@ -77,7 +78,8 @@ Ejecuta el binario exportado **fuera del Editor** y valida:
 
 - [ ] `.gitignore` excluye `Library/` y `Builds/` pero **conserva** `*.meta`, `Packages/` y `ProjectSettings/`.
 - [ ] `.gitattributes` rastrea assets binarios grandes con Git LFS.
-- [ ] `BuildAutomation.cs` valida `BuildResult.Succeeded` y falla con exit code `1` en CI.
+- [ ] `BuildAutomation.cs` valida que `-buildOutput` permanezca dentro del proyecto, restaura `buildAppBundle`, verifica `BuildResult.Succeeded` y falla con exit code `1` en CI.
+- [ ] El workflow `.github/workflows/unity-build.yml` usa `permissions: contents: read` y solo se agrega si el usuario aprueba activar CI.
 - [ ] Ningún keystore, contraseña o licencia está versionado en el repositorio.
 - [ ] Si se usa stripping agresivo, existe `Assets/link.xml` o `[Preserve]` y se hizo smoke test del build real.
 

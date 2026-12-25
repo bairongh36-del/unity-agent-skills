@@ -25,8 +25,16 @@ namespace Game.Editor
         [MenuItem("Tools/Build/Android AAB (Release)")]
         public static void BuildAndroidAab()
         {
-            EditorUserBuildSettings.buildAppBundle = true;
-            RunBuild(BuildTarget.Android, "Builds/Android/Game.aab");
+            bool previousAab = EditorUserBuildSettings.buildAppBundle;
+            try
+            {
+                EditorUserBuildSettings.buildAppBundle = true;
+                RunBuild(BuildTarget.Android, "Builds/Android/Game.aab");
+            }
+            finally
+            {
+                EditorUserBuildSettings.buildAppBundle = previousAab;
+            }
         }
 
         [MenuItem("Tools/Build/WebGL (Release)")]
@@ -48,7 +56,12 @@ namespace Game.Editor
                 return;
             }
 
-            string location = GetArgValue("-buildOutput") ?? defaultLocation;
+            string location = ResolveSafeBuildPath(GetArgValue("-buildOutput"), defaultLocation);
+            if (string.IsNullOrEmpty(location))
+            {
+                return;
+            }
+
             bool isDevBuild = HasArg("-devBuild");
 
             string dir = target == BuildTarget.WebGL ? location : Path.GetDirectoryName(location);
@@ -80,6 +93,26 @@ namespace Game.Editor
             {
                 Fail($"Build failed ({target}) with result: {summary.result} ({summary.totalErrors} errors).");
             }
+        }
+
+        private static string ResolveSafeBuildPath(string rawPath, string defaultLocation)
+        {
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."))
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string candidate = string.IsNullOrWhiteSpace(rawPath) ? defaultLocation : rawPath;
+            string resolved = Path.GetFullPath(Path.IsPathRooted(candidate)
+                ? candidate
+                : Path.Combine(projectRoot, candidate));
+
+            string rootPrefix = projectRoot + Path.DirectorySeparatorChar;
+            bool insideProject = resolved.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase);
+            if (!insideProject)
+            {
+                Fail($"Refusing '-buildOutput' outside project root: {candidate}");
+                return null;
+            }
+
+            return resolved;
         }
 
         private static void Fail(string message)
@@ -201,6 +234,8 @@ sysinfo.txt
 
 ## 4. Workflow `.github/workflows/unity-build.yml` (GameCI)
 
+> Opcional: commitea este workflow **solo** cuando el desarrollador decida activar CI en su repositorio y tras revisar el diff.
+
 ```yaml
 name: Unity Test & Build
 
@@ -208,6 +243,9 @@ on:
   push:
     branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   build:

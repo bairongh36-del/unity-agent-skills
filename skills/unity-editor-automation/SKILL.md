@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   author: unity-agent-skills
-  version: "1.0.0"
+  version: "2.2.1"
   category: "foundation"
   unity-version: "6000.x (LTS 2022.3 compatible)"
 ---
@@ -24,9 +24,9 @@ Construye escenas jugables, prefabs y assets en **un solo clic** desde el menú 
 ## Reglas de oro (Unity 6 + LTS)
 
 1. **NUNCA edites `.unity`, `.prefab`, `.asset` ni `.controller` YAML a mano**: un GUID mal puesto o un `fileID` roto corrompe el proyecto entero. Siempre genera código C# en `Assets/_Project/Scripts/Editor/`.
-2. **Idempotencia obligatoria**: si el usuario ejecuta el `[MenuItem]` dos veces, debe actualizar o preguntar antes de duplicar objetos/carpetas/assets.
+2. **Idempotencia y confirmación antes de sobrescribir**: si el usuario ejecuta el `[MenuItem]` dos veces, verifica `File.Exists(scenePath)` y muestra `EditorUtility.DisplayDialog` **antes** de modificar escenas, `TagManager.asset`, `EditorBuildSettings.scenes` o cualquier otro asset local del proyecto.
 3. **Usa `SerializedObject` para asignar campos `[SerializeField]`**: nunca uses reflexión frágil ni hagas campos `public` solo para el builder. Llama siempre `ApplyModifiedPropertiesWithoutUndo()` (en creación nueva) o `ApplyModifiedProperties()` (en edición).
-4. **Registra `Undo` cuando modifiques la escena activa**: usa `Undo.RegisterCreatedObjectUndo`, `Undo.RecordObject` y `EditorSceneManager.MarkSceneDirty`.
+4. **Registra `Undo` y limita el alcance al proyecto Unity**: usa `Undo.RegisterCreatedObjectUndo`, `Undo.RecordObject` (incluido `TagManager.asset`) y `EditorSceneManager.MarkSceneDirty`. Los scripts de Editor solo tocan archivos locales dentro de `Assets/_Project/` y `ProjectSettings/` cuando el usuario hace clic explícito en el menú `[MenuItem]` (nunca modifican servicios ni configuración del sistema operativo).
 5. **Persistencia real**: después de crear o modificar assets, llama a `EditorUtility.SetDirty(asset)`, `AssetDatabase.SaveAssets()` y `AssetDatabase.Refresh()`.
 6. **Protege el build**: todo script con `using UnityEditor;` debe vivir dentro de una carpeta `Editor/` (idealmente con `Game.Editor.asmdef`) o envuelto en `#if UNITY_EDITOR`.
 
@@ -43,9 +43,9 @@ Construye escenas jugables, prefabs y assets en **un solo clic** desde el menú 
 
 Define claramente el menú en `Tools/GameSetup/<NombreDescriptivo>`:
 
+- Comprueba `File.Exists(scenePath)` **antes** de cualquier cambio y pide confirmación mediante `EditorUtility.DisplayDialog` si la escena ya existe (si el usuario cancela, aborta sin tocar tags, layers ni Build Settings).
 - Asegura la existencia de carpetas destino (`Assets/_Project/Scenes`, `Assets/_Project/Prefabs`, `Assets/_Project/ScriptableObjects`).
 - Crea o reutiliza los `ScriptableObject` de configuración antes de enlazarlos en prefabs.
-- Muestra un diálogo `EditorUtility.DisplayDialog` si está a punto de sobrescribir una escena modificada por el usuario.
 
 ### Paso 2: Crear o actualizar assets y prefabs
 
@@ -74,9 +74,9 @@ En tu respuesta final indica exactamente:
 ## Checklist de verificación
 
 - [ ] No se editó manualmente ningún archivo `.unity`, `.prefab`, `.asset` ni `.meta`.
-- [ ] Todos los scripts de Editor están bajo `Assets/_Project/Scripts/Editor/` (con `includePlatforms: ["Editor"]`).
-- [ ] El menú `[MenuItem]` es idempotente y crea las carpetas necesarias antes de guardar assets.
-- [ ] Todas las referencias privadas `[SerializeField]` se asignan mediante `SerializedObject`.
+- [ ] Todos los scripts de Editor están bajo `Assets/_Project/Scripts/Editor/` (con `includePlatforms: ["Editor"]`) y solo actúan sobre archivos locales del proyecto tras clic del usuario.
+- [ ] El menú `[MenuItem]` verifica `File.Exists(scenePath)` y pide confirmación con `EditorUtility.DisplayDialog` antes de sobrescribir escenas o modificar `TagManager`/`Build Settings`.
+- [ ] Todas las referencias privadas `[SerializeField]` se asignan mediante `SerializedObject` (con `Undo` registrado en ediciones de configuración).
 - [ ] Se llama a `AssetDatabase.SaveAssets()` y se añade la escena a `EditorBuildSettings.scenes`.
 
 ## Referencias

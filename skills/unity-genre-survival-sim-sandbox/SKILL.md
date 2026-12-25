@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   author: unity-agent-skills
-  version: "2.1.0"
+  version: "2.2.1"
   category: "genres"
   unity-version: "6000.x (LTS 2022.3 compatible)"
 ---
@@ -35,13 +35,13 @@ Construye sistemas persistentes de **supervivencia, construcción en grilla, gra
 
 1. **Tick de simulación separado del framerate**: vitales, fábricas y cultivos corren en **intervalos fijos** (`1.0 s`, `10 min` de juego o cambio de día), nunca con operaciones pesadas cada `Update()`.
 2. **Colocación en grilla con validación clara**: el *ghost preview* comprueba ocupación (`HashSet<Vector2Int>`), pendiente/colisiones y coste de recursos antes de confirmar la construcción.
-3. **Economía y crafting puros**: `CraftingService` valida primero que existan **todos** los ingredientes antes de consumir ninguno (transacción atómica).
+3. **Economía y crafting estrictamente atómicos**: `CraftingService.CanCraft` agrupa ingredientes duplicados y simula en un clon de inventario tanto el consumo como el espacio para la salida **antes** de mutar nada; `TryCraft` guarda snapshot (`ExportSnapshot()`), comprueba cada `TryRemove`/`TryAdd` (`remaining == 0`) y hace *rollback* (`RestoreSnapshot`) ante cualquier fallo.
 4. **Progreso offline en Idle/Tycoon**: guarda `lastSavedUtcTicks` y al volver calcula `elapsed = clamp(nowUtc - lastUtc, 0, maxOfflineSeconds)` para evitar trampas por reloj hacia atrás o valores negativos.
 5. **Open World sin monolitos**: divide el mapa en escenas aditivas o *chunks* activados por distancia para mantener el uso de memoria bajo control.
 
 ### Anti-patrones prohibidos
 
-- Restar ingredientes del inventario uno por uno en un `foreach` y descubrir en el último que faltaba madera (pierdes ítems!).
+- Restar ingredientes del inventario uno por uno sin validar totales agregados ni espacio de salida, o ignorar el valor de retorno de `TryAdd` (destruye ítems con el inventario lleno).
 - Depender de `DateTime.Now` local (cambios de horario de verano o zona horaria rompen Idle/Farming); usa siempre **`DateTime.UtcNow`**.
 - Permitir guardar solo 1 archivo sin respaldo `.bak` en juegos de cientos de horas (`unity-inventory-and-save`).
 
@@ -54,11 +54,11 @@ Construye sistemas persistentes de **supervivencia, construcción en grilla, gra
    - Farming / Life Sim → `DayNightCalendarClock` + `CropPlotModel`.
 3. **Conecta persistencia** con `AtomicJsonSaveService` (`ISaveable`) desde el primer día.
 4. **Añade claridad visual**: color/icono del *ghost preview* (válido vs bloqueado), indicador de vitales bajos y progreso de cultivo/fábrica.
-5. **Prueba casos límite en EditMode**: crafteo sin recursos suficientes, cambio de estación (día 28 → día 1) y delta offline negativo.
+5. **Prueba casos límite en EditMode**: crafteo sin recursos suficientes, crafteo con **inventario lleno** (0 ítems perdidos tras rollback), cambio de estación (día 28 → día 1) y delta offline negativo.
 
 ## Checklist de verificación
 
-- [ ] Crafting realiza validación atómica antes de consumir ingredientes.
+- [ ] Crafting valida ingredientes agregados y espacio de salida en clon antes de mutar, y aplica rollback (`ExportSnapshot`/`RestoreSnapshot`) si falla `TryRemove` o `TryAdd`.
 - [ ] Reloj y progreso offline usan `DateTime.UtcNow` con clamp seguro.
 - [ ] La grilla de construcción previene solapamiento de celdas antes de instanciar.
 - [ ] Vitales/cultivos corren en modelos C# puros independientes de la UI.

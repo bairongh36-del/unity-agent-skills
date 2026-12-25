@@ -115,6 +115,10 @@ using UnityEngine;
 
 namespace Game.Editor
 {
+    /// <summary>
+    /// Helpers locales del proyecto Unity: solo editan ProjectSettings/TagManager.asset
+    /// tras la acción explícita del usuario en el menú del Editor (nunca servicios del SO).
+    /// </summary>
     public static class TagAndLayerUtility
     {
         public static void EnsureTag(string tagName)
@@ -136,9 +140,10 @@ namespace Game.Editor
                 }
             }
 
+            Undo.RecordObject(tagManagerAssets[0], $"Add Unity Tag '{tagName}'");
             tags.InsertArrayElementAtIndex(tags.arraySize);
             tags.GetArrayElementAtIndex(tags.arraySize - 1).stringValue = tagName;
-            tagManager.ApplyModifiedPropertiesWithoutUndo();
+            tagManager.ApplyModifiedProperties();
         }
 
         public static int EnsureLayer(string layerName)
@@ -164,8 +169,9 @@ namespace Game.Editor
                 SerializedProperty element = layers.GetArrayElementAtIndex(i);
                 if (string.IsNullOrEmpty(element.stringValue))
                 {
+                    Undo.RecordObject(tagManagerAssets[0], $"Add Unity Layer '{layerName}'");
                     element.stringValue = layerName;
-                    tagManager.ApplyModifiedPropertiesWithoutUndo();
+                    tagManager.ApplyModifiedProperties();
                     return i;
                 }
             }
@@ -182,6 +188,7 @@ namespace Game.Editor
 ## 3. Builder idempotente de escena y prefab (`VerticalSliceSceneBuilder.cs`)
 
 ```csharp
+using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -199,6 +206,20 @@ namespace Game.Editor
         [MenuItem("Tools/GameSetup/Build Vertical Slice Scene")]
         public static void Build()
         {
+            if (File.Exists(ScenePath))
+            {
+                bool overwrite = EditorUtility.DisplayDialog(
+                    "Sobrescribir escena existente",
+                    $"Ya existe '{ScenePath}'. ¿Deseas sobrescribirla y actualizar la escena en Build Settings?",
+                    "Sobrescribir",
+                    "Cancelar"
+                );
+                if (!overwrite)
+                {
+                    return;
+                }
+            }
+
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 return;
