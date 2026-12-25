@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "standard": "agentskills.io",
   "unity_target": "Unity 6 (6000.x) with Unity 2022.3 LTS compatibility notes",
   "categories": [
@@ -20,8 +20,8 @@
     },
     {
       "id": "3d-pipeline",
-      "label": "Pipeline 3D (IA + Blender + MPFB 2)",
-      "description": "Generación 3D con Tripo/Meshy/CC0, limpieza/LODs con Blender MCP, humanos realistas MPFB 2 e importación FBX/GLB."
+      "label": "Pipeline 3D (IA + Blender + MPFB 2 AI Edition)",
+      "description": "Generación 3D con Tripo/Meshy/CC0, limpieza/LODs con Blender MCP, humanos AAA con MPFB 2 AI Edition (AI Character Wrap, AI Wearable Outfit, AI Headshot CPU) e importación FBX/GLB."
     },
     {
       "id": "systems",
@@ -149,7 +149,7 @@
       "name": "unity-animation-and-rigging",
       "title": "Animation and Rigging",
       "category": "gameplay",
-      "summary": "Animator con hashes cacheados, Blend Trees, AvatarMask, Root Motion vs In-Place, Animation Rigging (IK) y Mixamo.",
+      "summary": "Animator con hashes cacheados, Blend Trees, AvatarMask, Root Motion vs In-Place, Animation Rigging (IK), Mixamo, huesos faciales Headshot CPU y ropa modular.",
       "path": "skills/unity-animation-and-rigging/SKILL.md",
       "references": [
         "skills/unity-animation-and-rigging/references/animation-rigging-templates.md"
@@ -164,7 +164,7 @@
       "name": "unity-ai-3d-assets",
       "title": "AI 3D Assets (Tripo / Meshy / CC0)",
       "category": "3d-pipeline",
-      "summary": "Genera props/criaturas con Tripo AI, Meshy AI o Poly Haven CC0 vía Blender MCP / Tripo MCP / Meshy MCP.",
+      "summary": "Genera props/criaturas con Tripo AI, Meshy AI o Poly Haven CC0 vía MCP, enrutando personajes y ropa IA hacia MPFB 2 AI Edition.",
       "path": "skills/unity-ai-3d-assets/SKILL.md",
       "references": [
         "skills/unity-ai-3d-assets/references/ai-3d-mcp-setup.md"
@@ -192,18 +192,19 @@
     },
     {
       "name": "unity-mpfb2-characters",
-      "title": "MPFB 2 Realistic Humans",
+      "title": "MPFB 2 & AI Edition AAA Humans",
       "category": "3d-pipeline",
-      "summary": "Humanos realistas e hiperrealistas con MPFB 2 en Blender, rig GameEngine/Mixamo, Export Copy, visemes y URP/HDRP SSS.",
+      "summary": "Humanos AAA autónomos con MPFB 2 y MPFB 2 AI Edition (AI 3D Generator, AI Character Wrap, AI Wearable Outfit, AI Headshot CPU MICA/FLAME/MediaPipe) hacia Unity 6 Humanoid URP/HDRP SSS.",
       "path": "skills/unity-mpfb2-characters/SKILL.md",
       "references": [
-        "skills/unity-mpfb2-characters/references/mpfb2-unity-workflow.md"
+        "skills/unity-mpfb2-characters/references/mpfb2-unity-workflow.md",
+        "skills/unity-mpfb2-characters/references/mpfb2-ai-edition-pipeline.md"
       ],
       "sample_prompts": [
-        "Crea un personaje humano hiperrealista con MPFB 2 y prepáralo para Unity 6.",
-        "Prepara un Export Copy de MPFB 2 con rig GameEngine y visemes faciales."
+        "Crea un humano para un juego AAA.",
+        "Crea un doble digital desde esta foto con AI Headshot CPU y prepáralo para Unity 6."
       ],
-      "tags": ["mpfb2", "makehuman", "hyperrealistic", "humanoid", "sss", "characters"]
+      "tags": ["mpfb2", "mpfb2-ai-edition", "aaa", "character-wrap", "wearable-outfit", "headshot-cpu", "makehuman", "hyperrealistic", "humanoid", "sss", "characters"]
     },
     {
       "name": "unity-3d-import-pipeline",

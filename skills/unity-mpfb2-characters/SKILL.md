@@ -1,85 +1,102 @@
 ---
 name: unity-mpfb2-characters
 description: >-
-  Crea personajes humanos realistas e hiperrealistas en Blender usando la extensión MPFB 2 (MakeHuman Plugin For Blender 2) y los prepara para Unity 6 Humanoid Mecanim (rig GameEngine o Mixamo Unity, material PBR GameEngine, Export Copy, proxies, visemes y piel URP/HDRP SSS). Úsala cuando el usuario pida crear humanos realistas, avatares, NPCs o personajes hiperrealistas con MPFB 2 (MPFB2, MakeHuman, realistic human, hyperrealistic character, Humanoid rig, Blender).
+  Crea humanos realistas, hiperrealistas o AAA en Blender con MPFB 2 y MPFB 2 AI Edition (AI 3D Generator Meshy/Tripo, AI Character Wrap, AI Wearable Outfit System, AI Headshot CPU con MICA/FLAME/MediaPipe) listos para Unity 6 Humanoid (rig GameEngine/Mixamo, material PBR GameEngine, Export Copy, visemes, piel URP/HDRP SSS). Actívala de inmediato incluso con prompts mínimos sin detalles como "crea un humano para un juego AAA", "haz un protagonista realista", "doble digital desde foto", "convierte este modelo IA en personaje" o "create an AAA human character".
 license: MIT
 metadata:
   author: unity-agent-skills
-  version: "2.0.0"
+  version: "2.2.0"
   category: "3d-pipeline"
   unity-version: "6000.x (LTS 2022.3 compatible)"
 ---
 
-# Unity MPFB 2 Characters
+# Unity MPFB 2 Characters (+ MPFB 2 AI Edition)
 
-Genera **humanos realistas e hiperrealistas listos para producción en Unity 6** con la extensión oficial **MPFB 2** en Blender 4.2+ (código GPLv3, assets núcleo **CC0** comerciales).
+Crea **personajes humanos AAA, realistas e hiperrealistas listos para animar en Unity 6** usando **MPFB 2** y **MPFB 2 AI Edition** en Blender 4.2+ — desde un prompt de una sola línea, una fotografía frontal o una malla generada por IA (**Meshy / Tripo**).
 
 ## Prompts simples que activan esta skill
 
-- "Crea un personaje humano hiperrealista con MPFB 2 en Blender y prepáralo para Unity 6."
-- "Configura un NPC realista de MPFB 2 con rig GameEngine y animaciones de Mixamo."
-- "Prepara un Export Copy de MPFB 2 conservando blendshapes faciales (visemes) para lip-sync."
-- "Export an MPFB2 Blender character with PBR skin, eyes, and hair to Unity HDRP or URP."
+- `"Crea un humano para un juego AAA."`
+- `"Crea un protagonista realista desde esta foto frontal (AI Headshot CPU)."`
+- `"Convierte este personaje o armadura de Tripo/Meshy en un humano jugable para Unity 6 (Character Wrap + Wearable Outfit)."`
+- `"Create an AAA hyperrealistic human character in Blender with MPFB 2 AI Edition ready for Unity 6."`
 
-## Reglas de oro (MPFB 2 → Unity 6)
+## Modo Autónomo AAA (Prompt mínimo / cero fricción)
 
-1. **Extensión oficial en Blender 4.2+**: instala MPFB 2 desde `Edit → Preferences → Get Extensions → MPFB` y carga el pack `makehuman_system_assets` (más ropa/ojos/cabello/piel/visemes según el proyecto).
-2. **Material obligatorio para exportar: `GameEngine`**:
-   - La piel multicapa procedural de Cycles **no** se traduce bien a Unity.
-   - Configura `Apply assets → Library settings → Material: GameEngine` y **desmarca `Material Instances`** (o sobrescribe el modelo de material al cargar un preset) para obtener texturas PBR estándar exportables.
-3. **Rig obligatorio para Unity Mecanim (`Humanoid`)**:
-   - Usa **`GameEngine` rig** (mapeo **100% directo** en Unity Mecanim Humanoid).
-   - O usa **`Mixamo` rig con extensiones Unity** (disponible en MPFB 2.0.11+) si vas a retargetear animaciones descargadas de Mixamo.
-   - **Evita** exportar el rig `Default` o los huesos `ORG-*` de Rigify como `Humanoid` (rompe el mapeo de brazos/dedos).
-4. **Crea SIEMPRE un `Export Copy` (no destruyas tu personaje editable)**:
-   - Guarda el `.blend` maestro primero.
-   - **Export Copy** duplica el personaje y automatiza: *bake* de shape keys, eliminación de *helper geometry*, aplicación o limpieza de *delete groups* (máscaras bajo la ropa) y preservación opcional de *targets* faciales (`Visemes 01/02`, `Faceunits 01`).
-5. **Proxies para rendimiento / multitudes**: para NPCs secundarios o móvil, aplica un *Proxy* de menor resolución y elimina el `basemesh` solo en la copia de exportación.
-6. **URP vs HDRP para realismo/hiperrealismo**:
-   - **URP Lit**: ideal para PC indie, móvil y WebGL (buena piel con Smoothness ajustada y Normal Map).
-   - **HDRP Lit (Subsurface Scattering + Diffusion Profile)**: ideal cuando el usuario pide explícitamente **hiperrealismo** en PC/consolas (piel translúcida en orejas/nariz, ojos con córnea especular, cabello con Alpha Clipping / Hair).
+Cuando el usuario pida un **humano para un juego AAA**, un **protagonista realista** o un **doble digital** con un prompt corto o sin detalles técnicos:
+
+1. **NO interrumpas con un cuestionario largo de configuración.** Arranca de inmediato con valores AAA seguros.
+2. **Inspecciona en silencio el entorno**:
+   - Unity: lee `ProjectSettings/ProjectVersion.txt` y `Packages/manifest.json` para detectar **HDRP** vs **URP** (y `com.unity.animation.rigging`).
+   - Blender MCP: ejecuta `dir(bpy.ops.mpfb)` para detectar **MPFB 2 AI Edition** vs **MPFB 2 estándar**.
+3. **Auto-elige la ruta según la entrada del usuario**:
+   - **Solo prompt AAA / texto**: *AI 3D Generator* (Meshy/Tripo asíncrono en A/T-Pose) → *AI Character Wrap* (o personaje base MPFB 2 + *AI Wearable Outfit* si no hay API/créditos activos).
+   - **Foto frontal**: *AI Headshot CPU* (MICA ONNX INT8 + FLAME + cabello 3D procedural con MediaPipe) + *AI Wearable Outfit*.
+   - **Malla `.glb`/escultura externa**: *AI Character Wrap* (topología limpia + *Joint Helpers* + *bake* difuso).
+   - **Ropa o armadura estática**: *AI Wearable Outfit System* (retopología + *Auto Skin Weight Transfer* + *Smart Outfit Layering*).
+4. **Aplica defaults AAA y entrega**:
+   - Material **`GameEngine`** (con texturas *baked* guardadas en PNG en disco), rig **`GameEngine`** (o `Mixamo` Unity rig), `Visemes 01/02` + `Faceunits 01` preservados, **`Export Copy`**, FBX (`Add Leaf Bones: OFF`), **`Humanoid`** en Unity 6 y materiales **HDRP SSS** (si hay HDRP) o **URP Lit** (tabla completa en [references/mpfb2-ai-edition-pipeline.md](references/mpfb2-ai-edition-pipeline.md)).
+   - Si Blender MCP no está conectado, entrega de inmediato el script `bpy` auto-detectable + pasos cortos de UI + configuración de Unity sin quedarte bloqueado.
+
+## Reglas de oro (MPFB 2 & AI Edition → Unity 6)
+
+1. **Extensión en Blender 4.2+**: usa **MPFB 2 AI Edition** (cuando esté instalada) o MPFB 2 oficial (`Get Extensions → MPFB` + `makehuman_system_assets`).
+2. **Material obligatorio para exportar: `GameEngine`**: evita los nodos procedurales de Cycles; desmarca `Material Instances`.
+3. **Guarda SIEMPRE las texturas horneadas (*baked*) antes del FBX**: las imágenes generadas por *AI Character Wrap* o *AI Headshot CPU* que quedan solo en memoria RAM importan en blanco/rosa en Unity.
+4. **Rig obligatorio para Unity Mecanim (`Humanoid`)**: usa **`GameEngine` rig** (100% directo) o **`Mixamo` con extensiones Unity**. Nunca exportes `Default` ni huesos `ORG-*` de Rigify como `Humanoid`.
+5. **Crea SIEMPRE un `Export Copy`**: guarda primero el `.blend` maestro editable; el *Export Copy* aplica shape keys, elimina *helpers*, procesa máscaras de *Smart Outfit Layering* y preserva *visemes*.
+6. **Ropa fija vs modular (*AI Wearable Outfit System*)**:
+   - **Personaje único/fijo**: aplica las máscaras de *Smart Outfit Layering* en el *Export Copy* para cero *clipping* y menos triángulos ocultos.
+   - **Equipamiento intercambiable (RPG/Survival)**: exporta cada prenda como `SkinnedMeshRenderer` separado compartiendo el mismo `Armature` (usa `ModularOutfitBinder` en `unity-animation-and-rigging`).
+7. **Headshot CPU → Unity**: verifica `LeftEye`, `RightEye` y `Jaw` en `Humanoid → Configure → Head`, evita animar simultáneamente hueso y *blendshape* sobre el mismo canal facial, y vincula el cabello 3D procedural (MediaPipe) 100% al hueso `head`.
+8. **URP vs HDRP**: `HDRP/Lit` (Subsurface Scattering + Diffusion Profile) + `HDRP/Hair` para hiperrealismo PC/consola; `URP/Lit` (+ **Proxy** para móvil/WebGL) cuando no haya HDRP.
 
 ### Anti-patrones prohibidos
 
-- Hacer `Bake shapekeys` y `Delete helpers` sobre el único `.blend` original (pierdes la capacidad de cambiar cuerpo o equipar ropa nueva).
-- Exportar el material *Enhanced Skin* multicapa de Cycles esperando que se vea igual en Unity.
-- Olvidar aplicar o eliminar los *Mask modifiers* (`delete groups`) del basemesh (en Unity aparece piel atravesando la ropa o huecos raros).
-- Usar `Add Leaf Bones` al exportar el FBX del rig hacia Unity.
+- Preguntar 8 cosas técnicas cuando el usuario solo dijo *"crea un humano para un juego AAA"*.
+- Exportar FBX sin guardar en disco (`img.save()`) las texturas *baked* de *Character Wrap* o *Headshot CPU*.
+- Hacer `Bake shapekeys` / `Delete helpers` sobre el único `.blend` maestro.
+- Olvidar `Smart Outfit Layering` / `delete groups` (piel atravesando la ropa) o exportar con `Add Leaf Bones: ON`.
+- Usar el material procedural *Enhanced Skin* de Cycles esperando que luzca igual en Unity.
 
 ## Flujo de trabajo paso a paso
 
-### Paso 1: Verificar instalación y assets de MPFB 2 en Blender
+### Paso 1: Detectar Unity y Blender MCP (silenciosamente)
 
-- Comprueba vía Blender MCP (`dir(bpy.ops.mpfb)`) o en la pestaña lateral `MPFB` si la extensión y `makehuman_system_assets` están cargados. Si faltan, indica al usuario cómo instalarlos desde *Get Extensions* + packs oficiales.
+- Lee `ProjectSettings/ProjectVersion.txt` y `Packages/manifest.json` (detecta URP/HDRP, Animation Rigging).
+- Ejecuta `list_mpfb_operators()` del script en [references/mpfb2-unity-workflow.md](references/mpfb2-unity-workflow.md) para detectar **MPFB 2 AI Edition** (`ai`, `wrap`, `headshot`, `outfit`, `meshy`, `tripo`, `hair`) vs MPFB 2 estándar.
 
-### Paso 2: Construir el personaje maestro (`.blend` editable)
+### Paso 2: Generar o adaptar el personaje maestro (`.blend`)
 
-1. Ajusta fenotipo (edad, género, proporciones, músculo, peso) y guarda `ArtSource/Blender/Hero_Master.blend`.
-2. Configura material **`GameEngine`** (sin *Material Instances*) antes de añadir piel, ojos, dientes, cejas, pestañas, cabello y ropa.
-3. Añade el rig **`GameEngine`** (o **`Mixamo` con extensiones Unity**).
-4. Si necesitas expresiones o *lip-sync*, carga *targets* de `Visemes 01/02` y `Faceunits 01`.
+Sigue el detalle completo de los 4 módulos en [references/mpfb2-ai-edition-pipeline.md](references/mpfb2-ai-edition-pipeline.md):
+1. **AI 3D Generator (Meshy/Tripo)** en A/T-Pose → `ArtSource/RawAI/` (sin pedestal ni sombras horneadas).
+2. **AI Character Wrap**: proyecta topología MPFB 2, recalcula *Joint Helpers* y hornea textura difusa al UV estándar.
+3. **AI Headshot CPU** (si hay foto frontal): reconstrucción MICA/FLAME en CPU, proyección de piel, ajuste de rig facial y cabello 3D procedural con MediaPipe.
+4. **AI Wearable Outfit System**: retopología, *Auto Skin Weight Transfer* y *Smart Outfit Layering* (o exportación modular para RPG).
+5. Guarda `ArtSource/Blender/<Nombre>_Master.blend` con material `GameEngine` y rig `GameEngine` / `Mixamo`.
 
-### Paso 3: Generar `Export Copy` o preparar el basemesh
+### Paso 3: `Export Copy`, guardado de texturas y FBX
 
-Sigue la guía detallada en [references/mpfb2-unity-workflow.md](references/mpfb2-unity-workflow.md):
-- Opción recomendada: botón **`Export Copy`** de MPFB 2 (conserva intacto el personaje maestro).
-- Verifica que no quede geometría *helper* invisible, revisa *clipping* de ropa en poses extremas y exporta **Selected Objects** (jerarquía completa: Armature + mallas) en **FBX** con `Path Mode: Copy` (+ `Embed Textures` si prefieres un solo archivo) y **`Add Leaf Bones: OFF`**.
+- Genera el **`Export Copy`** (conservando el maestro intacto).
+- Ejecuta `export_selected_mpfb2_fbx()` de [references/mpfb2-unity-workflow.md](references/mpfb2-unity-workflow.md): guarda automáticamente imágenes *baked* en `Textures/*.png`, valida `Mask modifiers`/triángulos y exporta FBX (`Add Leaf Bones: OFF`, `Path Mode: Copy`).
 
-### Paso 4: Configurar en Unity 6 (`Humanoid` + Piel/Ojos/Pelo)
+### Paso 4: Importar y configurar en Unity 6
 
-1. Coloca el FBX en `Assets/_Project/Art/Models/Characters/` y activa `Animation Type: Humanoid` → `Create From This Model` → `Apply` (revisa `Configure...` y verifica T-Pose verde).
-2. Extrae texturas/materiales si usaste `Embed` o apunta a la carpeta `Textures/`.
-3. Aplica la tabla de shaders de piel, ojos, córnea y cabello (URP Lit vs HDRP SSS) de [references/mpfb2-unity-workflow.md](references/mpfb2-unity-workflow.md).
-4. Conecta animaciones y LookAt/IK usando **`unity-animation-and-rigging`**.
+1. Coloca el FBX en `Assets/_Project/Art/Models/Characters/`.
+2. Configura `Animation Type: Humanoid` → `Create From This Model` → `Apply`, revisando en `Configure...` T-Pose verde y (`Head`) `LeftEye`, `RightEye`, `Jaw`.
+3. Aplica los materiales **HDRP SSS** o **URP Lit** (piel, córnea, cabello `Alpha Clipping` / `HDRP/Hair`, tela) según la tabla en [references/mpfb2-unity-workflow.md](references/mpfb2-unity-workflow.md).
+4. Conecta locomoción, retargeting Mixamo, IK y ropa modular (`ModularOutfitBinder`) mediante **`unity-animation-and-rigging`**.
 
 ## Checklist de verificación
 
-- [ ] Existe un `.blend` maestro editable separado del *Export Copy* final.
-- [ ] El modelo de material es `GameEngine` (sin nodos procedurales de Cycles).
-- [ ] El rig es `GameEngine` o `Mixamo` con extensiones Unity (mapeo Humanoid 100% verde).
-- [ ] Los *delete groups* / *helpers* fueron procesados sin piel atravesando la ropa.
-- [ ] Se documentó si el proyecto usa URP Lit o HDRP SSS para piel/ojos/cabello.
+- [ ] El agente ejecutó el flujo con defaults AAA sin frenar con preguntas innecesarias.
+- [ ] Existe `.blend` maestro editable separado del `Export Copy`.
+- [ ] Texturas *baked* (Wrap / Headshot CPU) guardadas en disco (`Textures/*.png`) antes de exportar FBX.
+- [ ] Material `GameEngine` + rig `GameEngine` / `Mixamo` Unity (Humanoid 100% verde, `LeftEye`/`RightEye`/`Jaw` verificados si aplica).
+- [ ] Cabello 3D procedural (MediaPipe) vinculado al hueso `head` y *Smart Outfit Layering* aplicado sin *clipping* (o prendas separadas para ropa modular).
+- [ ] Shaders documentados para el pipeline real del proyecto (HDRP SSS vs URP Lit).
 
 ## Referencias
 
-- Guía completa MPFB 2 → FBX → Unity 6 (URP/HDRP), script `bpy` de inspección/exportación y tabla de materiales de piel/ojos/cabello en [references/mpfb2-unity-workflow.md](references/mpfb2-unity-workflow.md).
+- Pipeline completo de **MPFB 2 AI Edition** (*AI 3D Generator*, *AI Character Wrap*, *AI Wearable Outfit System*, *AI Headshot CPU*) y defaults autónomos AAA en [references/mpfb2-ai-edition-pipeline.md](references/mpfb2-ai-edition-pipeline.md).
+- Configuración MPFB 2 → FBX → Unity 6, script `bpy` con auto-detección AI Edition y guardado automático de texturas *baked*, y tabla URP/HDRP en [references/mpfb2-unity-workflow.md](references/mpfb2-unity-workflow.md).

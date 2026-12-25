@@ -1,6 +1,6 @@
 # AGENTS.md — Guía Universal de Unity + Géneros + Pipeline 3D para Agentes de IA
 
-Este proyecto usa el paquete **`unity-agent-skills` v2.1.0** (estándar `agentskills.io`) para desarrollar videojuegos en **Unity 6 (`6000.x`)** con compatibilidad para **Unity 2022.3 LTS**, cubriendo **45+ géneros/subgéneros**, **Tripo/Meshy**, **Blender MCP** y humanos realistas con **MPFB 2**.
+Este proyecto usa **Unity Gamedev (`unity-agent-skills`) `v2.2.0`** (estándar `agentskills.io`) para desarrollar videojuegos en **Unity 6 (`6000.x`)** con compatibilidad para **Unity 2022.3 LTS**, cubriendo **45+ géneros/subgéneros**, **Tripo/Meshy**, **Blender MCP** y humanos AAA con **MPFB 2 AI Edition**.
 
 ## Paso 0 (siempre)
 
@@ -26,10 +26,10 @@ Antes de generar código o arquitectura:
 | Movimiento del jugador (platformer 2D, top-down, TPS 3D, FPS) | `unity-player-controller` |
 | Salud, daño, hitboxes, combos, proyectiles, pooling, interacciones | `unity-combat-and-gameplay` |
 | Enemigos, IA, FSM, NavMesh, patrulla, persecución, oleadas | `unity-ai-and-enemies` |
-| Animator, Blend Trees, AvatarMask, IK / Animation Rigging, Mixamo | `unity-animation-and-rigging` |
+| Animator, Blend Trees, AvatarMask, IK / Animation Rigging, Mixamo, ropa modular | `unity-animation-and-rigging` |
 | Generar props/criaturas 3D con **Tripo / Meshy / Poly Haven CC0** (MCP) | `unity-ai-3d-assets` |
 | Modelar kits modulares o limpiar mallas IA en **Blender** (`bpy`, decimate, LOD0/1/2) | `unity-blender-modeling-prep` |
-| Humanos realistas/hiperrealistas con **MPFB 2** (rig `GameEngine`, Export Copy, SSS) | `unity-mpfb2-characters` |
+| **"Crea un humano para un juego AAA"** / realista / doble digital desde foto / *AI Character Wrap* / *AI Wearable Outfit* (**MPFB 2 AI Edition**) | `unity-mpfb2-characters` |
 | Exportar/importar **Blender → Unity** (FBX vs GLB/`glTFast`, Roughness→Smoothness, Postprocessor) | `unity-3d-import-pipeline` |
 | Menús, HUD, pausa, UI Toolkit, uGUI/TextMeshPro, Safe Area móvil | `unity-ui-and-hud` |
 | Inventario, ítems, guardado/carga JSON atómico, persistencia | `unity-inventory-and-save` |
@@ -47,7 +47,7 @@ Antes de generar código o arquitectura:
 ## Reglas permanentes de Unity y Pipeline 3D (no negociables)
 
 - **NUNCA edites archivos `.unity`, `.prefab` o `.asset` YAML a mano**: genera un script de Editor en `Assets/_Project/Scripts/Editor/` con `[MenuItem("Tools/GameSetup/...")]`.
-- **Pipeline 3D seguro**: guarda siempre copia `.blend` antes de ejecutar scripts `bpy` vía Blender MCP; nunca exportes humanos de **MPFB 2** con el material procedural de Cycles (usa **`GameEngine`**) ni con rig `Default` (usa **`GameEngine` rig** o **`Mixamo` Unity rig**).
+- **Pipeline 3D y Humanos AAA autónomos**: guarda siempre copia `.blend` antes de ejecutar scripts `bpy` vía Blender MCP. Ante cualquier prompt mínimo pidiendo un **humano AAA, realista, doble digital desde foto, *Character Wrap* o ropa IA**, activa **`unity-mpfb2-characters` (MPFB 2 AI Edition)** de inmediato con defaults AAA sin frenar con preguntas técnicas. Usa material **`GameEngine`** (guardando SIEMPRE en PNG las texturas *baked* antes del FBX), rig **`GameEngine` / `Mixamo` Unity** y **`Export Copy`**.
 - **New Input System por defecto**: usa `UnityEngine.InputSystem` (`InputReaderSO`), no `Input.GetKey`.
 - **APIs de Unity 6 vs 2022.3 LTS**: `linearVelocity` (no `.velocity`), `FindFirstObjectByType<T>()`, `Awaitable` + `destroyCancellationToken`, `Unity.Cinemachine`, **NGO 2.x** `[Rpc(SendTo.*)]` y `AudioSettings.dspTime` para ritmo.
 - **Rendimiento desde el día 1**: cero LINQ, boxing, `GetComponent` repetido ni concatenaciones de strings dentro de `Update`/`FixedUpdate`. Usa `NonAlloc`, `Animator.StringToHash`, `Shader.PropertyToID` y `ObjectPool<T>`.

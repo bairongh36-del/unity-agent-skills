@@ -125,11 +125,11 @@ Opciones de export (Prompt Pack para agentes web):
   -o, --output <archivo>    Archivo Markdown de salida (default: prompt-pack.md)
 
 Ejemplos:
-  npx --allow-git=all github:bairongh36-del/unity-agent-skills --target ./MiJuego --agent all --with-mcp-templates
-  npx --allow-git=all github:bairongh36-del/unity-agent-skills --category genres --agent claude,universal
-  npx --allow-git=all github:bairongh36-del/unity-agent-skills --category 3d-pipeline --agent claude,universal
-  npx --allow-git=all github:bairongh36-del/unity-agent-skills doctor --target ./MiJuego
-  npx --allow-git=all github:bairongh36-del/unity-agent-skills export --category genres --include-references --output genres-pack.md`);
+  npx --allow-git=all github:bairongh36-del/Unity-Gamedev- --target ./MiJuego --agent all --with-mcp-templates
+  npx --allow-git=all github:bairongh36-del/Unity-Gamedev- --category genres --agent claude,universal
+  npx --allow-git=all github:bairongh36-del/Unity-Gamedev- --category 3d-pipeline --agent claude,universal
+  npx --allow-git=all github:bairongh36-del/Unity-Gamedev- doctor --target ./MiJuego
+  npx --allow-git=all github:bairongh36-del/Unity-Gamedev- export --category genres --include-references --output genres-pack.md`);
 }
 
 function fail(message) {

@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   author: unity-agent-skills
-  version: "1.0.0"
+  version: "2.2.0"
   category: "foundation"
   unity-version: "6000.x (LTS 2022.3 compatible)"
 ---
@@ -75,14 +75,14 @@ Invoca las skills en este orden (ejecuta solo las necesarias para el alcance ped
 | **1. Base** | Carpetas `Assets/_Project/`, `.asmdef`, eventos SO y GameState | `unity-project-architecture` |
 | **2. Controles y Cámara** | `InputReaderSO`, cámara Cinemachine, controlador y animación/IK | `unity-input-and-camera` → `unity-player-controller` → `unity-animation-and-rigging` |
 | **3. Núcleo Jugable** | Combate, IA/enemigos, red (si es online), procedural y escena | `unity-combat-and-gameplay` → `unity-ai-and-enemies` → `unity-procedural-generation` / `unity-multiplayer-netcode` → `unity-editor-automation` |
-| **3B. Pipeline 3D (opcional)** | Assets IA (Tripo/Meshy), Blender `bpy`, humanos **MPFB 2** y export FBX/GLB | `unity-ai-3d-assets` → `unity-blender-modeling-prep` → `unity-mpfb2-characters` → `unity-3d-import-pipeline` |
+| **3B. Pipeline 3D (opcional)** | Assets IA (Tripo/Meshy), Blender `bpy`, humanos AAA **MPFB 2 AI Edition** (*Wrap*, *Outfit*, *Headshot CPU*) y export FBX/GLB | `unity-ai-3d-assets` → `unity-blender-modeling-prep` → `unity-mpfb2-characters` → `unity-3d-import-pipeline` |
 | **4. Presentación y Sistemas** | Nivel/iluminación, HUD, diálogos/quests, audio/juice, shaders, save e i18n | `unity-level-design-and-lighting` → `unity-ui-and-hud` → `unity-dialogue-and-quests` → `unity-audio-and-juice` → `unity-shaders-and-vfx` → `unity-inventory-and-save` → `unity-localization-and-accessibility` |
 | **5. Calidad y Entrega** | Tests clave, profiling Zero-GC y build automatizada | `unity-testing-and-debugging` → `unity-performance-optimization` → `unity-build-and-release` |
 
 ### Paso 4: Construir fase por fase
 
 - Si el usuario pide **solo el prototipo jugable**, ejecuta **Fases 1, 2 y 3** más un HUD básico (Fase 4 mínima).
-- Si el usuario pide un juego **3D realista o hiperrealista**, incluye la **Fase 3B** (usa **MPFB 2** para humanos con rig `GameEngine` y **Tripo/Meshy + Blender MCP** para props/entornos limpios con LODs).
+- Si el usuario pide un juego o **humano AAA / realista / hiperrealista** (incluso con un prompt mínimo de una línea sin detalles técnicos), activa de inmediato **Fase 3B** y **`unity-mpfb2-characters`** (**MPFB 2 / MPFB 2 AI Edition**) en modo autónomo AAA sin frenar con preguntas: *AI 3D Generator + AI Character Wrap* / *AI Headshot CPU* + *AI Wearable Outfit* para humanos, y **Tripo/Meshy + Blender MCP** para props/entornos con LODs.
 - Si el usuario pide **un juego completo**, completa las fases en lotes pequeños y verifica cada lote antes de avanzar.
 - Asegúrate de crear siempre un script de Editor (`Tools/GameSetup/Build Vertical Slice`) para armar escena, prefabs, iluminación y referencias con un solo clic.
 

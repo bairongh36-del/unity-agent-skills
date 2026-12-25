@@ -1,6 +1,6 @@
-# Unity Agent Skills `v2.1.0`
+# Unity Gamedev `v2.2.0`
 
-**Un repositorio universal de 30 habilidades listas para usar en Unity 6 (`6000.x` + `2022.3 LTS`), con cobertura de 45+ géneros y subgéneros de videojuegos ([`GENRES.md`](GENRES.md)) y pipeline 3D completo (Tripo AI, Meshy AI, Blender MCP y humanos realistas/hiperrealistas con MPFB 2).**
+**Un repositorio universal de 30 habilidades listas para usar en Unity 6 (`6000.x` + `2022.3 LTS`), con cobertura de 45+ géneros y subgéneros de videojuegos ([`GENRES.md`](GENRES.md)) y pipeline 3D completo (Tripo AI, Meshy AI, Blender MCP y MPFB 2 AI Edition: *AI 3D Generator*, *AI Character Wrap*, *AI Wearable Outfit* y *AI Headshot CPU*).**
 
 Basado en el estándar abierto [`agentskills.io`](https://agentskills.io/specification) y [`AGENTS.md`](https://agents.md/), diseñado con **divulgación progresiva** (solo carga el contexto que tu tarea necesita) en español o inglés.
 
@@ -20,7 +20,7 @@ Basado en el estándar abierto [`agentskills.io`](https://agentskills.io/specifi
 Ejecuta este único comando en la raíz de tu proyecto Unity:
 
 ```bash
-npx skills add bairongh36-del/unity-agent-skills
+npx skills add bairongh36-del/Unity-Gamedev-
 ```
 
 Detecta automáticamente los agentes de IA instalados (Claude Code, Cursor, Antigravity, Codex, Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo Code, OpenCode, etc.) y te permite instalar las **30 habilidades** en tu proyecto o de forma global.
@@ -29,18 +29,21 @@ Detecta automáticamente los agentes de IA instalados (Claude Code, Cursor, Anti
 
 ---
 
-## Pipeline 3D integrado (IA + Blender MCP + MPFB 2 → Unity 6)
+## Pipeline 3D integrado (IA + Blender MCP + MPFB 2 AI Edition → Unity 6)
 
 ```mermaid
 flowchart LR
-    T["Tripo / Meshy / Poly Haven CC0"] --> B["Blender MCP (bpy): limpieza, escala y LOD0/1/2"]
-    M["MPFB 2 (humanos realistas / hiperrealistas)"] --> B
-    B --> I["unity-3d-import-pipeline (FBX/GLB + AssetPostprocessor)"]
-    I --> U["Unity 6 URP/HDRP + Humanoid + Animation Rigging (IK)"]
+    P["Prompt / Foto"] --> G["AI 3D Generator (Meshy / Tripo)"]
+    P --> H["AI Headshot CPU (MICA/FLAME + MediaPipe Hair)"]
+    G --> W["AI Character Wrap (CC Wrap + Bake UV)"]
+    W --> O["AI Wearable Outfit (Weight Transfer + Layering)"]
+    H --> O
+    O --> E["Export Copy → FBX/GLB + AssetPostprocessor"]
+    E --> U["Unity 6 URP/HDRP + Humanoid + IK"]
 ```
 
 - Configuraciones listas para conectar **Blender MCP**, **Tripo MCP**, **Meshy Remote MCP** y **Unity MCP** (sin claves reales): [`mcp-templates/`](mcp-templates/README.md).
-- Para humanos realistas/hiperrealistas, usa **`unity-mpfb2-characters`**: material y rig **`GameEngine`** (100% Mecanim Humanoid), **Export Copy** y piel **URP Lit** o **HDRP Subsurface Scattering**.
+- **Modo Autónomo AAA**: basta un prompt simple como *"Crea un humano para un juego AAA"* para que el agente active **`unity-mpfb2-characters`** (**MPFB 2 AI Edition**), aplique defaults AAA (`GameEngine` material/rig, texturas *baked* en PNG, `Export Copy`, `Humanoid` + **HDRP SSS** / **URP Lit**) y avance sin interrumpir con preguntas innecesarias.
 
 ---
 
@@ -98,7 +101,7 @@ Compatible con cualquier agente que siga el estándar abierto [`agentskills.io`]
 | --- | --- | --- |
 | [`unity-ai-3d-assets`](skills/unity-ai-3d-assets/SKILL.md) | Generación 3D con **Tripo AI**, **Meshy AI** y **Poly Haven CC0** vía MCP | *"Genera con Tripo/Meshy un cofre medieval y tráelo a Blender."* |
 | [`unity-blender-modeling-prep`](skills/unity-blender-modeling-prep/SKILL.md) | Kits modulares y limpieza `bpy`: escala métrica, pivote base, decimate y LOD0/1/2 | *"Limpia este GLB en Blender, bájalo a 5k tris y crea 3 LODs."* |
-| [`unity-mpfb2-characters`](skills/unity-mpfb2-characters/SKILL.md) | Humanos realistas/hiperrealistas con **MPFB 2**, rig `GameEngine`, Export Copy y SSS | *"Crea un humano hiperrealista en MPFB 2 listo para Unity 6."* |
+| [`unity-mpfb2-characters`](skills/unity-mpfb2-characters/SKILL.md) | Humanos AAA autónomos con **MPFB 2 AI Edition** (*Wrap*, *Outfit*, *Headshot CPU*), rig `GameEngine` y SSS | *"Crea un humano para un juego AAA."* |
 | [`unity-3d-import-pipeline`](skills/unity-3d-import-pipeline/SKILL.md) | Exportación FBX vs GLB/`glTFast`, Roughness→Smoothness y `AssetPostprocessor` | *"Exporta estos props a Unity 6 y arma sus LODs y colliders solos."* |
 
 ### 5. Sistemas, UI, Red y Narrativa (`systems`)
@@ -133,8 +136,8 @@ Compatible con cualquier agente que siga el estándar abierto [`agentskills.io`]
 ## Estructura del repositorio
 
 ```text
-unity-agent-skills/
-├── package.json               # Manifiesto npm/npx v2.1.0 (cero dependencias)
+Unity-Gamedev-/
+├── package.json               # Manifiesto npm/npx v2.2.0 (cero dependencias)
 ├── bin/cli.mjs                # CLI universal (install, list, doctor, export)
 ├── .agents/skills.json        # Descubrimiento nativo en Antigravity
 ├── adapters/                  # Reglas para AGENTS.md, CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf, Cline
@@ -146,7 +149,7 @@ unity-agent-skills/
 │   ├── validate_skills.py     # Validador agentskills.io + catálogo + mcp-templates + GENRES.md + package.json
 │   └── export_prompt_pack.py  # Exportador Markdown con Python
 ├── skills/                    # 30 habilidades (SKILL.md + references/*.md)
-├── CATALOG.json               # Índice legible por máquina (v2.1.0)
+├── CATALOG.json               # Índice legible por máquina (v2.2.0)
 ├── GENRES.md                  # Mapa maestro de 45+ géneros y subgéneros
 ├── PROMPTS.md                 # Recetario de prompts cortos listos para copiar
 ├── AGENTS.md                  # Reglas del repositorio para agentes

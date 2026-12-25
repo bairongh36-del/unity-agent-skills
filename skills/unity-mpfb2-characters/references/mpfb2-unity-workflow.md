@@ -27,10 +27,48 @@ import bpy
 def list_mpfb_operators():
     if not hasattr(bpy.ops, "mpfb"):
         print("[MPFB2] La extensión MPFB 2 no está instalada/habilitada en este Blender.")
-        return []
+        return [], []
     ops = [name for name in dir(bpy.ops.mpfb) if not name.startswith("_")]
-    print(f"[MPFB2] {len(ops)} operadores detectados (ejemplos): {ops[:20]}")
-    return ops
+    ai_keywords = ("ai", "wrap", "headshot", "outfit", "meshy", "tripo", "hair")
+    ai_ops = [name for name in ops if any(kw in name.lower() for kw in ai_keywords)]
+    edition = "MPFB 2 AI Edition" if ai_ops else "MPFB 2 estándar"
+    print(f"[MPFB2] Detectado: {edition} ({len(ops)} operadores; IA: {ai_ops[:12]})")
+    return ops, ai_ops
+
+
+def ensure_baked_textures_saved(selected_objs, export_dir):
+    """Guarda en PNG cualquier textura baked/proyectada en RAM (Wrap / Headshot CPU)."""
+    textures_dir = os.path.join(export_dir, "Textures")
+    saved = []
+    seen = set()
+
+    for obj in selected_objs:
+        if obj.type != "MESH":
+            continue
+        for slot in obj.material_slots:
+            mat = slot.material
+            if not mat or not mat.use_nodes or not mat.node_tree:
+                continue
+            for node in mat.node_tree.nodes:
+                if node.type != "TEX_IMAGE" or not node.image:
+                    continue
+                img = node.image
+                if img.name in seen:
+                    continue
+                seen.add(img.name)
+
+                needs_save = img.is_dirty or (not img.filepath and not img.packed_file)
+                if needs_save:
+                    os.makedirs(textures_dir, exist_ok=True)
+                    safe_name = "".join(c if c.isalnum() or c in ("_", "-") else "_" for c in img.name)
+                    out_path = os.path.join(textures_dir, f"{safe_name}.png")
+                    img.filepath_raw = out_path
+                    img.file_format = "PNG"
+                    img.save()
+                    saved.append(out_path)
+                    print(f"[MPFB2] Textura baked guardada en disco: {out_path}")
+
+    return saved
 
 
 def validate_character_selection(selected_objs):
@@ -56,7 +94,10 @@ def export_selected_mpfb2_fbx(output_fbx_path, embed_textures=True):
         print("[ERROR] Selecciona primero la jerarquía completa del Export Copy (Armature + mallas).")
         return False
 
-    os.makedirs(os.path.dirname(output_fbx_path), exist_ok=True)
+    export_dir = os.path.dirname(output_fbx_path) or "."
+    os.makedirs(export_dir, exist_ok=True)
+    ensure_baked_textures_saved(selected, export_dir)
+
     bpy.ops.export_scene.fbx(
         filepath=output_fbx_path,
         use_selection=True,
@@ -101,6 +142,6 @@ def export_selected_mpfb2_fbx(output_fbx_path, embed_textures=True):
 1. Selecciona el FBX en `Assets/_Project/Art/Models/Characters/`.
 2. Pestaña **Materials**: `Location: Use External Materials` o `Extract Textures...` + `Extract Materials...` en subcarpetas limpias.
 3. Pestaña **Rig**: `Animation Type = Humanoid` → `Avatar Definition = Create From This Model` → `Apply`.
-4. Pulsa **Configure...**: verifica que **todos** los huesos principales (Hips, Spine, Chest, Head, Left/Right Shoulder–Arm–Hand, Left/Right Leg–Foot) estén en verde y la postura sea **T-Pose** limpia (`Pose → Enforce T-Pose` si hace falta).
+4. Pulsa **Configure...**: verifica que **todos** los huesos principales (Hips, Spine, Chest, Head, Left/Right Shoulder–Arm–Hand, Left/Right Leg–Foot) estén en verde y la postura sea **T-Pose** limpia (`Pose → Enforce T-Pose` si hace falta). Si usaste **MPFB 2 AI Edition (*AI Headshot CPU*)**, confirma en la subpestaña **Head** que `LeftEye`, `RightEye` y `Jaw` queden asignados (evitando animar simultáneamente hueso y *blendshape* para la misma expresión), y que el cabello 3D procedural (MediaPipe) esté vinculado 100% al hueso `head`.
 5. Pestaña **Model**: confirma `Scale Factor = 1`, `Convert Units = ON`, y `Blend Shapes = ON` (si exportaste visemes faciales).
 6. Marca texturas de normales como `Texture Type: Normal map` para evitar sombras rotas.

@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   author: unity-agent-skills
-  version: "2.0.0"
+  version: "2.2.0"
   category: "3d-pipeline"
   unity-version: "6000.x (LTS 2022.3 compatible)"
 ---
@@ -27,7 +27,8 @@ Genera, selecciona e importa assets 3D *game-ready* con **Tripo AI**, **Meshy AI
 
    | Necesidad | Mejor herramienta | Por qué |
    | --- | --- | --- |
-   | **Humanos realistas / hiperrealistas** | **MPFB 2 en Blender** (`unity-mpfb2-characters`) | Anatomía limpia, rig `GameEngine` 100% Humanoid, CC0 |
+   | **Humanos realistas / hiperrealistas / AAA o desde foto** | **MPFB 2 / MPFB 2 AI Edition** (`unity-mpfb2-characters`) | Anatomía limpia, *AI Headshot CPU*, *Character Wrap*, *Wearable Outfit* y rig `GameEngine` 100% Humanoid |
+   | **Personajes estilizados o ropa/armaduras generadas con Tripo/Meshy** | **Meshy / Tripo → MPFB 2 AI Edition** (`unity-mpfb2-characters`) | Generar en A/T-Pose (o usar *AI 3D Generator* integrado) y convertir con *AI Character Wrap* / *AI Wearable Outfit* |
    | **Props hard-surface, armas, muebles, estilizados** | **Meshy AI** | Pares high/low-poly, texturas PBR consistentes |
    | **Iteración rápida, control de presupuesto de polígonos, segmentación** | **Tripo AI** | Rápido, control de conteo de triángulos/quads y piezas |
    | **Entornos, muebles realistas, HDRI y texturas PBR** | **Poly Haven / Poly Pizza (CC0)** | Gratis, licencia comercial limpia sin atribución |
@@ -35,7 +36,7 @@ Genera, selecciona e importa assets 3D *game-ready* con **Tripo AI**, **Meshy AI
 2. **Verifica qué MCP está conectado**: comprueba si el cliente tiene herramientas de `blender-mcp` (`ahujasid/mcp-for-blender`), `tripo-mcp` o `meshy` antes de prometer generación automática. Si no hay MCP activo, entrega el prompt optimizado y los pasos exactos de exportación (`GLB`/`FBX`) para arrastrar a Blender.
 3. **Nunca prometas assets sin revisar licencias**: recuerda que los planes gratuitos de varios generadores (ej. Tripo Free vs Meshy Free CC BY 4.0) difieren en uso comercial/privacidad.
 4. **Cero claves en el repositorio**: usa siempre variables de entorno (`TRIPO_API_KEY`, `MESHY_API_KEY`) o la configuración local del cliente MCP (`mcp-templates/`).
-5. **Nunca importes directo de IA a la escena final de Unity sin auditar**: pasa siempre mallas generadas por IA por `unity-blender-modeling-prep` (escala, pivote abajo, decimate/LODs, normales) antes de `unity-3d-import-pipeline`.
+5. **Nunca importes directo de IA a la escena final de Unity sin auditar**: pasa **props/entornos estáticos** por `unity-blender-modeling-prep` (escala, pivote abajo, decimate/LODs, normales), y pasa **humanos, personajes o ropa/armaduras** por `unity-mpfb2-characters` (**MPFB 2 AI Edition**: *AI Character Wrap* / *AI Wearable Outfit*) antes de `unity-3d-import-pipeline`.
 
 ### Anti-patrones prohibidos
 
@@ -68,7 +69,8 @@ Usa las plantillas probadas en [references/ai-3d-mcp-setup.md](references/ai-3d-
 ### Paso 4: Validar silueta e inspeccionar
 
 - Verifica visualmente (o por viewport screenshot en Blender MCP) que no haya agujeros, extremidades fusionadas ni sombras negras pintadas.
-- Si es aceptable, pasa inmediatamente a **`unity-blender-modeling-prep`** para limpieza, escala, pivote y LODs.
+- Si es un **prop/entorno estático**, pasa a **`unity-blender-modeling-prep`** para limpieza, escala, pivote y LODs.
+- Si es un **humano, personaje estilizado o ropa/armadura**, pasa a **`unity-mpfb2-characters`** (**MPFB 2 AI Edition**: *AI Character Wrap* / *AI Wearable Outfit System*) para topología limpia, rig `GameEngine` y máscaras anti-*clipping*.
 
 ## Checklist de verificación
 

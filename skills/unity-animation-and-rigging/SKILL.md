@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   author: unity-agent-skills
-  version: "2.0.0"
+  version: "2.2.0"
   category: "gameplay"
   unity-version: "6000.x (LTS 2022.3 compatible)"
 ---
@@ -60,6 +60,11 @@ Usa las plantillas en [references/animation-rigging-templates.md](references/ani
 - Añade `RigBuilder` y un `Rig` hijo.
 - Ajusta pesos (`rig.weight`) suavemente para apagar el IK al morir, caer o reproducir cinemáticas.
 
+### Paso 5: Compatibilidad con **MPFB 2 AI Edition** (facial y ropa modular)
+
+- **Huesos faciales (*AI Headshot CPU*)**: en `Rig → Configure... → Head`, verifica `LeftEye`, `RightEye` y `Jaw` en verde; evita animar simultáneamente hueso y *blendshape* (`Visemes`) para la misma expresión facial.
+- **Ropa modular (*AI Wearable Outfit System*)**: cuando las prendas se exporten como `SkinnedMeshRenderer` separados compartiendo el mismo `Armature`, usa `ModularOutfitBinder` para remapear huesos en runtime sin duplicar esqueletos ni animators.
+
 ## Checklist de verificación
 
 - [ ] Todos los parámetros del `Animator` usan `Animator.StringToHash` cacheado.
@@ -67,7 +72,8 @@ Usa las plantillas en [references/animation-rigging-templates.md](references/ani
 - [ ] Clips de locomoción (`Idle`, `Walk`, `Run`) tienen `Loop Time = ON`.
 - [ ] Se definió claramente `In-Place` vs `Root Motion`.
 - [ ] Los eventos de animación (`OnFootstep`, `OnAttackHitStart`) pasan por un relay desacoplado.
+- [ ] Si usa **MPFB 2 AI Edition**: huesos `LeftEye`/`RightEye`/`Jaw` verificados sin conflicto con *Visemes* y prendas modulares enlazadas con `ModularOutfitBinder`.
 
 ## Referencias
 
-- Código C# completo de `CharacterAnimatorBridge`, `FootstepEventRelay` y checklist de *Humanoid Retargeting* + *Animation Rigging* en [references/animation-rigging-templates.md](references/animation-rigging-templates.md).
+- Código C# completo de `CharacterAnimatorBridge`, `FootstepEventRelay`, `ModularOutfitBinder` y checklist de *Humanoid Retargeting* + *Animation Rigging* en [references/animation-rigging-templates.md](references/animation-rigging-templates.md).

@@ -115,3 +115,89 @@ namespace Game.Animation
 4. Para **mirada hacia objetivo**: añade un hijo `HeadAim` con **`Multi-Aim Constraint`** (`Constrained Object = Head`, `Aim Axis = Z`, `Source Objects = TargetTransform`, peso `0.6–0.8`).
 5. Para **mano en agarre de arma**: añade un hijo `LeftHandIK` con **`Two Bone IK Constraint`** (`Root = LeftUpperArm`, `Mid = LeftLowerArm`, `Tip = LeftHand`, `Target = WeaponGripTarget`).
 6. En muerte o ragdoll, baja `rig.weight` a `0f` con `Mathf.MoveTowards` para evitar tirones de huesos.
+
+---
+
+## 5. `ModularOutfitBinder.cs` (Ropa adaptable *AI Wearable Outfit* en runtime)
+
+Usa este componente cuando exportes prendas separadas (mismo `Armature` de MPFB 2 AI Edition) para intercambiar armaduras o ropa en un RPG/Survival sin duplicar esqueletos ni animators.
+
+```csharp
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Game.Animation
+{
+    public sealed class ModularOutfitBinder : MonoBehaviour
+    {
+        [SerializeField] private SkinnedMeshRenderer referenceBody;
+
+        private readonly Dictionary<string, Transform> _boneMap = new();
+
+        private void Awake()
+        {
+            CacheBones();
+        }
+
+        public void CacheBones()
+        {
+            _boneMap.Clear();
+            if (referenceBody == null)
+            {
+                return;
+            }
+
+            Transform[] bones = referenceBody.bones;
+            for (int i = 0; i < bones.Length; i++)
+            {
+                Transform bone = bones[i];
+                if (bone != null && !_boneMap.ContainsKey(bone.name))
+                {
+                    _boneMap.Add(bone.name, bone);
+                }
+            }
+
+            if (referenceBody.rootBone != null && !_boneMap.ContainsKey(referenceBody.rootBone.name))
+            {
+                _boneMap.Add(referenceBody.rootBone.name, referenceBody.rootBone);
+            }
+        }
+
+        public bool BindGarment(SkinnedMeshRenderer garmentRenderer)
+        {
+            if (garmentRenderer == null || referenceBody == null)
+            {
+                return false;
+            }
+
+            if (_boneMap.Count == 0)
+            {
+                CacheBones();
+            }
+
+            Transform[] sourceBones = garmentRenderer.bones;
+            Transform[] remapped = new Transform[sourceBones.Length];
+            for (int i = 0; i < sourceBones.Length; i++)
+            {
+                Transform src = sourceBones[i];
+                remapped[i] = (src != null && _boneMap.TryGetValue(src.name, out Transform target))
+                    ? target
+                    : referenceBody.rootBone;
+            }
+
+            garmentRenderer.bones = remapped;
+            if (garmentRenderer.rootBone != null &&
+                _boneMap.TryGetValue(garmentRenderer.rootBone.name, out Transform mappedRoot))
+            {
+                garmentRenderer.rootBone = mappedRoot;
+            }
+            else
+            {
+                garmentRenderer.rootBone = referenceBody.rootBone;
+            }
+
+            return true;
+        }
+    }
+}
+```

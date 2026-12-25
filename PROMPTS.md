@@ -40,14 +40,14 @@ No necesitas escribir párrafos largos. Con las **30 skills** instaladas (ver ma
 
 ---
 
-## Receta 4: Juego 3D Realista / Hiperrealista (MPFB 2 + Blender MCP + Tripo/Meshy) en 6 prompts
+## Receta 4: Juego / Humano AAA (MPFB 2 AI Edition + Blender MCP + Tripo/Meshy) en 6 prompts
 
-1. **Personaje principal realista**: *"Crea un personaje humano hiperrealista en Blender con **MPFB 2**, material y rig **`GameEngine`**, y prepara su **Export Copy** con visemes faciales."*
-2. **Props y entorno vía IA + CC0**: *"Genera con **Tripo/Meshy** (o busca CC0 en Poly Haven vía Blender MCP) 3 props medievales game-ready sin sombras horneadas."*
-3. **Limpieza y LODs en Blender**: *"Limpia esos modelos en Blender con `bpy`: escala en metros, pivote en la base, máximo 6,000 triángulos y genera `LOD0/LOD1/LOD2` + `_Collider`."*
-4. **Importación automática en Unity 6**: *"Exporta el personaje y props a Unity 6 (FBX/GLB) y crea un `AssetPostprocessor` que active `Humanoid`, `Lightmap UVs` y colliders convexos."*
-5. **Animaciones e iluminación**: *"Conecta mi personaje MPFB 2 a un `Animator` con Blend Tree (`Mixamo` retarget), `LookAt` IK y configura iluminación **APV** + piel URP/HDRP SSS."*
-6. **Pulido narrativo y release**: *"Añade diálogos con opciones, misiones guardables en JSON, español/inglés en caliente y verifica el proyecto con `doctor`."*
+1. **Humano AAA (prompt mínimo)**: *"Crea un humano para un juego AAA."* *(o con foto: *"Crea un doble digital desde esta foto con AI Headshot CPU y cabello 3D para Unity 6."`)*
+2. **Personajes y ropa IA vía *Wrap* + *Outfit***: *"Convierte este GLB de Tripo/Meshy con **AI Character Wrap** y adapta su armadura con **AI Wearable Outfit** (sin clipping)."*
+3. **Props y entorno vía IA + CC0**: *"Genera con **Tripo/Meshy** (o busca CC0 en Poly Haven vía Blender MCP) 3 props medievales game-ready sin sombras horneadas."*
+4. **Limpieza y LODs en Blender**: *"Limpia los props estáticos en Blender con `bpy`: escala en metros, pivote en la base, máximo 6,000 triángulos y genera `LOD0/LOD1/LOD2` + `_Collider`."*
+5. **Importación automática en Unity 6**: *"Exporta el personaje (`Export Copy` + texturas baked en PNG) y props a Unity 6 (FBX/GLB) y crea un `AssetPostprocessor` para `Humanoid`, `Lightmap UVs` y colliders."*
+6. **Animaciones, iluminación y polish**: *"Conecta mi personaje a Blend Trees (`Mixamo` retarget), `LookAt` IK, `ModularOutfitBinder` (si la ropa es intercambiable) e iluminación **APV** + piel URP/HDRP SSS."*
 
 ---
 
@@ -66,7 +66,9 @@ No necesitas escribir párrafos largos. Con las **30 skills** instaladas (ver ma
 | **Racing Arcade / Drift** | `"Crea ArcadeVehicleController con drift controlable y LapCheckpointTracker anti-atajos."` |
 | **Rhythm / Musical** | `"Construye DspRhythmConductor con AudioSettings.dspTime y ventanas Perfect/Great/Good/Miss."` |
 | **Puzzle (Sokoban / Match-3)** | `"Crea un puzle en grilla con Undo/Redo usando Command Pattern y tests EditMode."` |
-| **Humano hiperrealista MPFB 2** | `"Prepara un humano realista con MPFB 2 usando material GameEngine, rig GameEngine y Export Copy."` |
+| **Humano AAA (prompt mínimo)** | `"Crea un humano para un juego AAA."` |
+| **Doble digital desde foto (CPU)** | `"Crea un personaje realista desde esta foto con AI Headshot CPU y cabello 3D para Unity 6."` |
+| **Personaje / Ropa IA riggeada** | `"Convierte este GLB de Tripo/Meshy con AI Character Wrap y adapta su armadura con AI Wearable Outfit."` |
 | **Multijugador NGO 2.x** | `"Sincroniza vida y daño con autoridad de servidor usando Netcode 2 (NetworkVariable y [Rpc(SendTo.Server)])."` |
 | **CI/CD y Release** | `"Añade BuildAutomation.cs para Android AAB y PC, más un workflow game-ci en GitHub Actions."` |
 
