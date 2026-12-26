@@ -21,7 +21,19 @@
 
 ```python
 import os
+import re
 import bpy
+
+SAFE_NAME_RE = re.compile(r"[^A-Za-z0-9_-]+")
+ANATOMY_KEYWORDS = (
+    "hips", "hip", "pelvis", "waist", "torso", "chest", "shoulders", "shoulder",
+    "arm", "upperarm", "forearm", "biceps", "hand", "leg", "thigh", "calf",
+    "head", "neck", "face", "cheek", "eye", "nose", "mouth", "lip", "jaw", "chin",
+)
+
+
+def sanitize_token(raw_name):
+    return SAFE_NAME_RE.sub("_", str(raw_name)).strip("_") or "asset"
 
 
 def list_mpfb_operators():
@@ -34,6 +46,85 @@ def list_mpfb_operators():
     edition = "MPFB 2 AI Edition" if ai_ops else "MPFB 2 estándar"
     print(f"[MPFB2] Detectado: {edition} ({len(ops)} operadores; IA: {ai_ops[:12]})")
     return ops, ai_ops
+
+
+def prepare_reference_images_for_mpfb2(project_root, references_subdir="ArtSource/References"):
+    """Valida rutas dentro del proyecto y clasifica referencias para MPFB 2 AI Edition."""
+    root = os.path.realpath(project_root)
+    refs_dir = os.path.realpath(os.path.join(root, references_subdir))
+    if refs_dir != root and not refs_dir.startswith(root + os.sep):
+        print(f"[ERROR] Ruta de referencias fuera del proyecto: {references_subdir}")
+        return {"headshot": [], "fullbody": [], "outfit": [], "assets": []}
+
+    grouped = {"headshot": [], "fullbody": [], "outfit": [], "assets": []}
+    if not os.path.isdir(refs_dir):
+        print(f"[INFO] Aún no existe '{refs_dir}'. Genera referencias primero.")
+        return grouped
+
+    allowed_exts = (".png", ".jpg", ".jpeg", ".webp")
+    for fname in sorted(os.listdir(refs_dir)):
+        if not fname.lower().endswith(allowed_exts):
+            continue
+        full_path = os.path.realpath(os.path.join(refs_dir, fname))
+        if not full_path.startswith(refs_dir + os.sep):
+            continue
+        low = fname.lower()
+        if "headshot" in low or "portrait" in low:
+            grouped["headshot"].append(full_path)
+        elif "fullbody" in low or "apose" in low or "tpose" in low:
+            grouped["fullbody"].append(full_path)
+        elif "outfit" in low or "armor" in low or "cloth" in low:
+            grouped["outfit"].append(full_path)
+        else:
+            grouped["assets"].append(full_path)
+
+    print(f"[MPFB2] Referencias listas: { {k: len(v) for k, v in grouped.items()} }")
+    return grouped
+
+
+def discover_mpfb2_anatomy_controls(basemesh):
+    """Lista shape keys disponibles agrupados por región anatómica/facial."""
+    if not basemesh or basemesh.type != "MESH" or not basemesh.data.shape_keys:
+        print("[MPFB2] El objeto no tiene shape keys accesibles.")
+        return {}
+
+    found = {}
+    for kb in basemesh.data.shape_keys.key_blocks:
+        if kb.name == "Basis":
+            continue
+        low = kb.name.lower()
+        for kw in ANATOMY_KEYWORDS:
+            if kw in low:
+                found.setdefault(kw, []).append(kb.name)
+
+    print(f"[MPFB2] Regiones anatómicas detectadas ({len(found)}): {list(found.keys())}")
+    return found
+
+
+def apply_anatomy_profile(basemesh, region_targets):
+    """Ajusta shape keys anatómicos/faciales con clamp seguro en [-1.0, 1.0]."""
+    if not basemesh or basemesh.type != "MESH" or not basemesh.data.shape_keys:
+        print("[ERROR] Selecciona una malla base MPFB 2 con shape keys.")
+        return {}
+
+    applied = {}
+    key_blocks = basemesh.data.shape_keys.key_blocks
+    for region, target_value in region_targets.items():
+        if not isinstance(target_value, (int, float)):
+            continue
+        reg_low = str(region).lower()
+        for kb in key_blocks:
+            if kb.name == "Basis" or reg_low not in kb.name.lower():
+                continue
+            low_lim = max(-1.0, float(kb.slider_min))
+            high_lim = min(1.0, float(kb.slider_max))
+            clamped = max(low_lim, min(high_lim, float(target_value)))
+            kb.value = clamped
+            applied[kb.name] = clamped
+
+    basemesh.data.update()
+    print(f"[MPFB2] Perfil anatómico aplicado en {len(applied)} shape keys.")
+    return applied
 
 
 def ensure_baked_textures_saved(selected_objs, export_dir):
@@ -60,7 +151,7 @@ def ensure_baked_textures_saved(selected_objs, export_dir):
                 needs_save = img.is_dirty or (not img.filepath and not img.packed_file)
                 if needs_save:
                     os.makedirs(textures_dir, exist_ok=True)
-                    safe_name = "".join(c if c.isalnum() or c in ("_", "-") else "_" for c in img.name)
+                    safe_name = sanitize_token(img.name)
                     out_path = os.path.join(textures_dir, f"{safe_name}.png")
                     img.filepath_raw = out_path
                     img.file_format = "PNG"
@@ -120,6 +211,9 @@ def export_selected_mpfb2_fbx(output_fbx_path, embed_textures=True):
 
 # Ejemplo:
 # list_mpfb_operators()
+# prepare_reference_images_for_mpfb2("C:/ProyectoUnity")
+# discover_mpfb2_anatomy_controls(bpy.context.active_object)
+# apply_anatomy_profile(bpy.context.active_object, {"shoulders": 0.25, "waist": -0.15, "hips": 0.12, "arms": 0.20, "jaw": 0.22})
 # export_selected_mpfb2_fbx("C:/ProyectoUnity/ArtSource/Exports/Hero_MPFB2.fbx", embed_textures=True)
 ```
 
